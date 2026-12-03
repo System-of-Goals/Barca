@@ -30,7 +30,8 @@ export function SquadPage() {
   if (squad === undefined) return <main className="page"><h1 className="page-title">הסגל</h1><div className="soon">טוען…</div></main>;
   if (!squad) return <main className="page"><h1 className="page-title">הסגל</h1><div className="card soon">הסגל יופיע בעדכון הבא</div></main>;
 
-  const groups = GROUPS.filter((g) => filter === 'הכול' || g.key === filter);
+  const groups = filter === 'out' ? [] : GROUPS.filter((g) => filter === 'הכול' || g.key === filter);
+  const out = squad.players.filter((p) => p.unavailable);
   const others = squad.players.filter((p) => !GROUPS.some((g) => g.key === p.position));
 
   return (
@@ -42,22 +43,39 @@ export function SquadPage() {
             {c === 'הכול' ? c : GROUPS.find((g) => g.key === c)!.title.split(' ')[1]}
           </button>
         ))}
+        {out.length > 0 && (
+          <button className={filter === 'out' ? 'chip active chip-out' : 'chip chip-out'} onClick={() => setFilter('out')}>
+            🚑 לא זמינים <span className="chip-count">{out.length}</span>
+          </button>
+        )}
       </div>
 
-      {filter === 'הכול' && squad.players.some((p) => p.unavailable) && (
+      {filter === 'out' && (
         <section className="card">
-          <h2 className="card-title">🚑 לא זמינים</h2>
-          {squad.players.filter((p) => p.unavailable).map((p) => (
-            <Link key={p.id} to={`/players/${p.id}`} className="stand-row">
-              <span>{p.unavailable!.kind === 'injury' ? '🩹' : '🟥'}</span>
-              <span className="stand-comp">{p.name} <span className="small">· {p.unavailable!.reason ?? (p.unavailable!.kind === 'injury' ? 'פציעה' : 'השעיה')}</span></span>
-              {p.unavailable!.expectedReturn && <span className="small">חזרה: {p.unavailable!.expectedReturn}</span>}
-            </Link>
-          ))}
+          <div className="b-label missing-label"><i />לא זמינים · {out.length}</div>
+          <div className="out-grid">
+            {out.map((p) => {
+              const u = p.unavailable!;
+              const sus = u.kind !== 'injury';
+              return (
+                <Link key={p.id} to={`/players/${p.id}`} className="out-card">
+                  <span className="out-av">
+                    <Photo p={p} className="out-photo" />
+                    <span className="ms-ic">{sus ? '🟥' : '🩹'}</span>
+                    {p.number !== undefined && <span className="out-num">{p.number}</span>}
+                  </span>
+                  <b>{p.name}</b>
+                  <span className={`miss-tag ${sus ? 'sus' : 'inj'}`}>{u.reason ?? (sus ? 'השעיה' : 'פציעה')}</span>
+                  {u.expectedReturn && <span className="small">חוזר: {u.expectedReturn}</span>}
+                  {p.season && p.season.apps > 0 && <span className="out-season">{p.season.apps} מש׳ · {p.season.goals} ש׳ · {p.season.assists} ב׳</span>}
+                </Link>
+              );
+            })}
+          </div>
           {squad.unavailableSource && (
-            <div className="small" style={{ marginTop: 8 }}>
+            <div className="small" style={{ marginTop: 10 }}>
               לפי {squad.unavailableSource.upcoming ? 'רשימת החסרים למשחק הקרוב' : 'המשחק האחרון'}
-              {squad.unavailableSource.opponent ? ` מול ${squad.unavailableSource.opponent}` : ''} ({formatDate(squad.unavailableSource.date)}) · 365Scores
+              {squad.unavailableSource.opponent ? ` מול ${squad.unavailableSource.opponent}` : ''} ({formatDate(squad.unavailableSource.date)})
             </div>
           )}
         </section>
