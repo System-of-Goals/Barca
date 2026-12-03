@@ -578,6 +578,9 @@ const LEGENDS = [
   'Rivaldo', 'Ronaldinho', "Samuel Eto'o", 'Carles Puyol', 'Xavi',
   'Andrés Iniesta', 'Lionel Messi', 'Gerard Piqué', 'Sergio Busquets', 'Luis Suárez',
   'Joan Gamper', // index 20: the founder, for the founding chapter
+  // 21+: people in the timeline chapter (src/data/eras.ts)
+  'Ricardo Zamora', 'Pep Guardiola', 'Ronaldo (Brazilian footballer)', 'Luís Figo', 'Frank Rijkaard',
+  'Neymar', 'Luis Enrique', 'Hansi Flick', 'Lamine Yamal', 'Robert Lewandowski', 'Josep Sunyol', 'Pedri', 'Raphinha',
 ];
 const LIVE_IMG = 'https://system-of-goals.github.io/Barca/';
 

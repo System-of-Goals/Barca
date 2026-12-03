@@ -1141,3 +1141,57 @@ button.cal-day { cursor: pointer; color: #fff; font-weight: 800; }
 .fd-bars div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; font-size: 10px; color: var(--muted); }
 .fd-bars i { width: 100%; border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, var(--gold), var(--garnet)); }
 .fd-bars b { font-size: 11px; color: #fff; }
+
+/* ---------- History: timeline chapter (eras) ---------- */
+.tl-wave { display: flex; align-items: flex-end; gap: 4px; height: 120px; margin-top: 12px; direction: ltr; }
+.tl-wave button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; height: 100%; padding: 0; background: none; border: 0; color: var(--muted); font: inherit; font-size: 8.5px; cursor: pointer; }
+.tl-wave i { width: 100%; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, var(--gold), var(--garnet)); }
+.tl-wave .zero i { background: rgba(255, 255, 255, 0.12); }
+.tl-wave b { font-size: 11px; color: #fff; }
+.tl-moments { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; padding-bottom: 4px; scrollbar-width: none; }
+.tl-moments button { flex-shrink: 0; width: 118px; text-align: start; padding: 10px; border-radius: 16px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); color: inherit; font: inherit; cursor: pointer; }
+.tl-moments .n { font-size: 10px; font-weight: 900; color: #05070f; background: var(--gold); border-radius: 99px; padding: 0 6px; }
+.tl-moments b { display: block; font-size: 17px; font-weight: 900; margin-top: 6px; }
+.tl-moments span:last-child { display: block; font-size: 11px; color: #cfd6e6; line-height: 1.35; }
+.tl-chips { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; overflow-x: auto; padding: 8px 2px; margin: 0 -2px; background: rgba(5, 7, 15, 0.88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); scrollbar-width: none; }
+.tl-chips button { flex-shrink: 0; font: inherit; font-size: 12px; font-weight: 800; padding: 6px 11px; border-radius: 99px; background: rgba(255, 255, 255, 0.055); border: 1px solid rgba(255, 255, 255, 0.09); color: inherit; cursor: pointer; }
+.tl-chips button.on { background: rgba(245, 197, 24, 0.14); border-color: rgba(245, 197, 24, 0.45); color: var(--gold); }
+.era { scroll-margin-top: 64px; }
+.era.open { border-color: rgba(245, 197, 24, 0.4); background: linear-gradient(160deg, rgba(30, 111, 217, 0.2), rgba(194, 24, 91, 0.16)); }
+.era.crisis { border-color: rgba(239, 68, 68, 0.38); background: linear-gradient(160deg, rgba(239, 68, 68, 0.12), rgba(5, 7, 15, 0.2)); }
+.era-head, .era-closed, .era-close { display: block; width: 100%; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.era-head { display: flex; align-items: center; gap: 8px; }
+.era-head b { flex: 1; min-width: 0; font-size: 15px; font-weight: 900; }
+.era-yr { font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 99px; background: rgba(245, 197, 24, 0.15); color: var(--gold); border: 1px solid rgba(245, 197, 24, 0.4); white-space: nowrap; }
+.era-tag { font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.era-tag.gold { background: rgba(245, 197, 24, 0.15); color: var(--gold); }
+.era-tag.crisis { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+.era-tag.build { background: rgba(59, 130, 246, 0.18); color: #9cc3ff; }
+.era-one { font-size: 13px; color: #cfd6e6; margin-top: 8px; line-height: 1.5; }
+.era-cnt { font-size: 11px; color: var(--muted); font-weight: 800; margin-top: 6px; }
+.era-ppl { display: flex; gap: 10px; margin: 14px 0 4px; overflow-x: auto; scrollbar-width: none; }
+.era-ppl > div { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; width: 58px; flex-shrink: 0; text-align: center; }
+.era-av { width: 50px; height: 50px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; font-size: 18px; font-weight: 900; background: linear-gradient(135deg, var(--blue), var(--garnet)); border: 2px solid rgba(245, 197, 24, 0.8); }
+.era-av img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.era-ev { position: relative; margin-top: 10px; padding-right: 20px; }
+.era-ev::before { content: ''; position: absolute; right: 6px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(180deg, var(--gold), rgba(255, 255, 255, 0.12)); }
+.era-e { position: relative; padding: 7px 0; }
+.era-e::before { content: ''; position: absolute; right: -18px; top: 12px; width: 10px; height: 10px; border-radius: 50%; background: #1e2333; border: 2px solid var(--gold); }
+.era-e.big::before { background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+.era-y { display: block; font-size: 11px; font-weight: 900; color: var(--gold); text-align: right; }
+.era-e b { display: block; font-size: 14px; }
+.era-e p { font-size: 12.5px; color: #cfd6e6; margin: 2px 0 0; line-height: 1.5; }
+.era-game { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; padding: 8px 12px; border-radius: 14px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.1); }
+.era-game .t { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; }
+.era-game .t.opp { justify-content: flex-end; }
+.era-game img { width: 24px; height: 24px; }
+.era-game .s { text-align: center; }
+.era-game .s bdi { display: block; font-size: 22px; font-weight: 900; }
+.era-game small { display: block; font-size: 9.5px; color: var(--muted); white-space: nowrap; }
+.era-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.era-tiles div { text-align: center; padding: 7px 2px; border-radius: 12px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.1); }
+.era-tiles b { display: block; font-size: 16px; font-weight: 900; }
+.era-tiles span { font-size: 10px; color: #cfd6e6; }
+.era-mean { margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(245, 197, 24, 0.07); border-inline-start: 3px solid var(--gold); font-size: 13px; line-height: 1.5; }
+.era-mean em { font-style: normal; font-weight: 900; color: var(--gold); display: block; font-size: 11px; }
+.era-close { text-align: center; margin-top: 10px; font-size: 12px; font-weight: 800; color: var(--gold); }

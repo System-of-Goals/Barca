@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useJson } from '../data/useJson';
 import { asset } from '../data/useSiteData';
@@ -11,12 +12,12 @@ import {
   masia,
   masiaGraduates,
   stadium,
-  timeline,
   titles,
   titlesAsOf,
   todayInHistory,
 } from '../data/history';
 import { colourTheories, founders, foundingLead, gamper, idTiles, membersGrowth } from '../data/founding';
+import { bigMoments, eras, leagueTitleYears, moodLabel, type Era } from '../data/eras';
 import { legendStories, legendStoriesSource } from '../data/legendStories';
 import { legendHonours, legendHonoursNote } from '../data/legendHonours';
 
@@ -235,27 +236,134 @@ function Founding() {
   );
 }
 
+type Photos = Record<string, { photo: string; credit: string }>;
+
+function EraCard({ era, open, onToggle, photos }: { era: Era; open: boolean; onToggle: () => void; photos?: Photos }) {
+  const crest = `${import.meta.env.BASE_URL}icons/crest.svg`;
+  return (
+    <section id={`era-${era.id}`} className={`card era ${era.mood} ${open ? 'open' : ''}`}>
+      <button className="era-head" onClick={onToggle} aria-expanded={open}>
+        <span className="era-yr"><bdi dir="ltr">{era.years}</bdi></span>
+        <b>{era.title}</b>
+        <span className={`era-tag ${era.mood}`}>{moodLabel[era.mood]}</span>
+      </button>
+      {!open && (
+        <button className="era-closed" onClick={onToggle}>
+          <div className="era-one">{era.one}</div>
+          <div className="era-cnt">{era.events.length} אירועים ›</div>
+        </button>
+      )}
+      {open && (
+        <>
+          {era.people && (
+            <div className="era-ppl">
+              {era.people.map((x) => {
+                const ph = x.p !== undefined ? photos?.[x.p] : undefined;
+                return (
+                  <div key={x.name}>
+                    <span className="era-av">{ph ? <img src={asset(ph.photo)} alt="" loading="lazy" /> : x.name.slice(0, 1)}</span>
+                    {x.name}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          <div className="era-ev">
+            {era.events.map((e, i) => (
+              <div key={i} className={`era-e ${e.big ? 'big' : ''}`}>
+                <bdi className="era-y" dir={/[֐-׿]/.test(e.y) ? 'rtl' : 'ltr'}>{e.y}</bdi>
+                <b>{e.t}</b>
+                {e.p && <p>{e.p}</p>}
+                {e.game && (
+                  <div className="era-game">
+                    <span className="t"><img src={crest} alt="" />ברצלונה</span>
+                    <span className="s">
+                      <bdi dir="ltr">{e.game.oppGoals}–{e.game.barca}</bdi>
+                      {e.game.note && <small>{e.game.note}</small>}
+                    </span>
+                    <span className="t opp">{e.game.opp}</span>
+                  </div>
+                )}
+                {e.tiles && (
+                  <div className="era-tiles">{e.tiles.map(([v, l]) => <div key={l}><b>{v}</b><span>{l}</span></div>)}</div>
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="era-mean"><em>משמעות התקופה</em>{era.meaning}</div>
+          <button className="era-close" onClick={onToggle}>סגירה ⌃</button>
+        </>
+      )}
+    </section>
+  );
+}
+
+function Timeline() {
+  const photos = useJson<Photos>('legends.json');
+  const [open, setOpen] = useState<Set<string>>(() => new Set([eras[eras.length - 1].id]));
+  const toggle = (id: string) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const jump = (id: string) => {
+    setOpen((s) => new Set(s).add(id));
+    requestAnimationFrame(() => {
+      document.getElementById(`chip-${id}`)?.scrollIntoView({ inline: 'center', block: 'nearest' });
+      const el = document.getElementById(`era-${id}`);
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 64, behavior: 'smooth' });
+    });
+  };
+  const decades = Array.from({ length: 11 }, (_, i) => 1920 + i * 10);
+  // A season belongs to the decade it ended in (1929 → 1920s, 1960 → 1960s).
+  const count = decades.map((d) => leagueTitleYears.filter((y) => y >= d && y < d + 10).length);
+  const max = Math.max(...count);
+  const eraOf = (year: number) => [...eras].reverse().find((e) => Number(e.id) <= year)?.id ?? eras[0].id;
+  return (
+    <>
+      <div className="fd-lead">127 שנים ב-{eras.length} תקופות: מ-12 מייסדים ב-1899 ועד מיליוני אוהדים היום.</div>
+
+      <section className="card">
+        <div className="b-label"><i />גל ההצלחה · אליפויות לפי עשור</div>
+        <div className="tl-wave">
+          {decades.map((d, i) => (
+            <button key={d} className={count[i] ? '' : 'zero'} onClick={() => jump(eraOf(d + 5))}>
+              <b>{count[i]}</b>
+              <i style={{ height: `${count[i] ? (count[i] / max) * 80 : 3}%` }} />
+              <span>{d}</span>
+            </button>
+          ))}
+        </div>
+        <div className="small" style={{ textAlign: 'center', marginTop: 6 }}>{leagueTitleYears.length} אליפויות · לחיצה על עשור קופצת לתקופה</div>
+      </section>
+
+      <section className="card">
+        <div className="b-label"><i />10 הרגעים הגדולים</div>
+        <div className="tl-moments">
+          {bigMoments.map((m, i) => (
+            <button key={i} onClick={() => jump(m.era)}>
+              <span className="n">{i + 1}</span>
+              <b>{m.y}</b>
+              <span>{m.t}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <div className="tl-chips">
+        {eras.map((e) => (
+          <button key={e.id} id={`chip-${e.id}`} className={open.has(e.id) ? 'on' : ''} onClick={() => jump(e.id)}>{e.id}</button>
+        ))}
+      </div>
+
+      {eras.map((e) => <EraCard key={e.id} era={e} open={open.has(e.id)} onToggle={() => toggle(e.id)} photos={photos ?? undefined} />)}
+      <div className="small" style={{ textAlign: 'center' }}>מבוסס על ההיסטוריה הרשמית של FC Barcelona. נכון ל-3 בדצמבר 2026.</div>
+    </>
+  );
+}
+
 function ChapterBody({ id }: { id: string }) {
   switch (id) {
     case 'founding':
       return <Founding />;
     case 'timeline':
-      return (
-        <section className="card">
-          <div className="timeline big">
-            {timeline.map((t) => (
-              <div key={t.years} className="spell">
-                <span className="spell-dot" />
-                <div className="spell-main">
-                  <div className="small gold">{t.years}</div>
-                  <div className="spell-team">{t.title}</div>
-                  <div className="history-text">{t.text}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      );
+      return <Timeline />;
     case 'titles':
       return (
         <>
