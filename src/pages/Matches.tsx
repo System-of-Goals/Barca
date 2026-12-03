@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Match, SiteData } from '../data/types';
 import { asset } from '../data/useSiteData';
-import { formatDate, formatTime, formatWeekday, outcome } from '../lib/format';
+import { formatDate, formatTime, outcome } from '../lib/format';
 
 const TZ = 'Asia/Jerusalem';
 const monthKey = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit' }).format(new Date(iso)); // 2026-11
@@ -12,8 +12,6 @@ const monthLabel = (key: string) =>
   new Intl.DateTimeFormat('he-IL', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${key}-15T12:00:00Z`));
 
 const isFriendly = (c: string) => /ידידות|גאמפר/.test(c);
-const shortComp = (c: string) => (/האלופות/.test(c) ? 'אלופות' : c);
-const roundNo = (r?: string) => r?.match(/\d+/)?.[0];
 
 const Crest = ({ m, size }: { m: Match; size?: number }) => {
   const src = asset(m.opponent.crest);
