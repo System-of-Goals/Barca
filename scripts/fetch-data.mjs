@@ -220,6 +220,11 @@ async function matchDetail(gameId, competition, finished) {
     if (/אדום/.test(t.name) || /אדום/.test(t.subTypeName ?? '')) return 'red';
     return 'other';
   };
+  if (!globalThis.loggedEventTypes && (g.events ?? []).length > 5) {
+    globalThis.loggedEventTypes = true;
+    const types = [...new Set(g.events.map((e) => `${e.eventType?.id}:${e.eventType?.name}${e.eventType?.subTypeName ? '/' + e.eventType.subTypeName : ''}`))];
+    console.log(`event types ${gameId}: ${types.join(' | ')}`);
+  }
   const events = (g.events ?? [])
     .filter((e) => e.isMajor || kindOf(e.eventType) !== 'other')
     .map((e) => ({
