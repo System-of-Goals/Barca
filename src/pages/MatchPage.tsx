@@ -523,7 +523,6 @@ export function MatchPage({ data }: { data: SiteData }) {
     );
   }
 
-  const goals = detail?.events.filter((e) => e.kind === 'goal') ?? [];
   const lineup = detail?.lineups[team];
 
   return (
@@ -534,12 +533,6 @@ export function MatchPage({ data }: { data: SiteData }) {
 
       <Hero m={match} crest={data.crest} venue={detail?.venue} />
 
-      {goals.length > 0 && (
-        <section className="card">
-          <h2 className="card-title">שערים</h2>
-          {goals.map((e, i) => <EventRow key={i} e={e} />)}
-        </section>
-      )}
 
       {match.status === 'scheduled' && detail?.preview && <Preview p={detail.preview} match={match} table={tables?.find((t) => t.competition === match.competition && t.rows.length > 0)} />}
       {match.status === 'scheduled' && !detail?.preview && detail !== undefined && (
