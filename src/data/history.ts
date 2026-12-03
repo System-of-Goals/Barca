@@ -11,7 +11,7 @@ export interface Chapter {
 export const chapters: Chapter[] = [
   { id: 'founding', icon: '🏛', title: 'ההקמה', summary: 'ז׳ואן גמפר, המודעה בעיתון ו״יותר ממועדון״' },
   { id: 'timeline', icon: '⏳', title: 'ציר זמן', summary: '18 תקופות, מ-1899 ועד היום' },
-  { id: 'titles', icon: '🏆', title: 'תארים', summary: 'כל התארים, והעונות הגדולות' },
+  { id: 'titles', icon: '🏆', title: 'תארים', summary: '104 תארים, הגמרים והשנים המושלמות' },
   { id: 'legends', icon: '⭐', title: 'אגדות', summary: '20 השחקנים הגדולים בתולדות המועדון' },
   { id: 'coaches', icon: '🧑‍💼', title: 'מאמנים', summary: 'המאמנים שעיצבו את ברצלונה' },
   { id: 'stadium', icon: '🏟', title: 'קאמפ נואו', summary: 'הבית של ברצלונה' },
@@ -30,27 +30,6 @@ export const founding = [
 ];
 
 // Correct to the end of the 2025/26 season. Not updated automatically.
-export const titlesAsOf = 'נכון לסוף עונת 2025/26';
-export const titles: { name: string; count: number; note?: string; group: 'ספרד' | 'אירופה' | 'עולם' }[] = [
-  { name: 'אליפות ספרד (לה ליגה)', count: 29, note: 'האחרונה: 2025/26', group: 'ספרד' },
-  { name: 'גביע המלך', count: 32, note: 'שיא בספרד', group: 'ספרד' },
-  { name: 'סופר-קאפ ספרד', count: 16, note: 'שיא בספרד · האחרון: 2025/26', group: 'ספרד' },
-  { name: 'גביע אירופה לאלופות / ליגת האלופות', count: 5, note: '1992, 2006, 2009, 2011, 2015', group: 'אירופה' },
-  { name: 'גביע אירופה למחזיקות גביע', count: 4, note: '1979, 1982, 1989, 1997', group: 'אירופה' },
-  { name: 'גביע הערים האירופי', count: 3, note: '1958, 1960, 1966', group: 'אירופה' },
-  { name: 'סופר-קאפ אירופה', count: 5, note: '1992, 1997, 2009, 2011, 2015', group: 'אירופה' },
-  { name: 'אליפות העולם למועדונים', count: 3, note: '2009, 2011, 2015', group: 'עולם' },
-];
-
-export const greatSeasons: { season: string; title: string; text: string }[] = [
-  { season: '1951/52', title: 'חמשת הגביעים', text: 'הקבוצה של קובאלה זוכה בחמישה תארים בעונה אחת.' },
-  { season: '1991/92', title: 'וומבלי', text: 'הגביע האירופי הראשון: 1–0 על סמפדוריה בהארכה, משער מבעיטה חופשית של רונלד קומן.' },
-  { season: '2008/09', title: 'הטרבל והשישייה', text: 'אליפות, גביע וליגת האלופות (2–0 על מנצ׳סטר יונייטד ברומא). בשנה הקלנדרית 2009 – כל ששת התארים האפשריים.' },
-  { season: '2010/11', title: 'וומבלי 2', text: '3–1 על מנצ׳סטר יונייטד בגמר ליגת האלופות.' },
-  { season: '2014/15', title: 'הטרבל השני', text: 'אליפות, גביע וליגת האלופות (3–1 על יובנטוס בברלין).' },
-  { season: '2024/25', title: 'הטרבל הספרדי', text: 'תחת האנזי פליק: אליפות, גביע המלך וסופר-קאפ – כולל ניצחונות על ריאל מדריד בכל ארבעת המפגשים.' },
-];
-
 export interface Legend {
   name: string;
   years: string;

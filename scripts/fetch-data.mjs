@@ -581,6 +581,8 @@ const LEGENDS = [
   // 21+: people in the timeline chapter (src/data/eras.ts)
   'Ricardo Zamora', 'Pep Guardiola', 'Ronaldo (Brazilian footballer)', 'Luís Figo', 'Frank Rijkaard',
   'Neymar', 'Luis Enrique', 'Hansi Flick', 'Lamine Yamal', 'Robert Lewandowski', 'Josep Sunyol', 'Pedri', 'Raphinha',
+  // 34+: the titles chapter (src/data/trophies.ts)
+  'Dani Alves', 'Ernesto Valverde',
 ];
 const LIVE_IMG = 'https://system-of-goals.github.io/Barca/';
 

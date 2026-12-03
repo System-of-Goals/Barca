@@ -7,17 +7,15 @@ import {
   chapters,
   clasico,
   coaches,
-  greatSeasons,
   legends,
   masia,
   masiaGraduates,
   stadium,
-  titles,
-  titlesAsOf,
   todayInHistory,
 } from '../data/history';
 import { colourTheories, founders, foundingLead, gamper, idTiles, membersGrowth } from '../data/founding';
 import { bigMoments, eras, leagueTitleYears, moodLabel, type Era } from '../data/eras';
+import { Titles } from './Titles';
 import { legendStories, legendStoriesSource } from '../data/legendStories';
 import { legendHonours, legendHonoursNote } from '../data/legendHonours';
 
@@ -365,33 +363,7 @@ function ChapterBody({ id }: { id: string }) {
     case 'timeline':
       return <Timeline />;
     case 'titles':
-      return (
-        <>
-          {(['ספרד', 'אירופה', 'עולם'] as const).map((g) => (
-            <section key={g} className="card">
-              <h2 className="card-title">{g}</h2>
-              {titles.filter((t) => t.group === g).map((t) => (
-                <div key={t.name} className="title-row">
-                  <span className="title-count">{t.count}</span>
-                  <div>
-                    <div className="spell-team">{t.name}</div>
-                    {t.note && <div className="small">{t.note}</div>}
-                  </div>
-                </div>
-              ))}
-            </section>
-          ))}
-          <div className="small" style={{ textAlign: 'center' }}>{titlesAsOf} · לא מתעדכן אוטומטית</div>
-          <h2 className="month">העונות הגדולות</h2>
-          {greatSeasons.map((s) => (
-            <section key={s.season} className="card">
-              <div className="small gold">{s.season}</div>
-              <div className="spell-team">{s.title}</div>
-              <div className="history-text">{s.text}</div>
-            </section>
-          ))}
-        </>
-      );
+      return <Titles />;
     case 'legends':
       return <Legends />;
     case 'coaches':
