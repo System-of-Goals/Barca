@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { User } from 'lucide-react';
-import type { Leader, Match, SiteData } from '../data/types';
+import type { CompetitionTables, Leader, Match, SiteData } from '../data/types';
+import { useJson } from '../data/useJson';
 import { asset } from '../data/useSiteData';
 import { todayInHistory } from '../data/history';
 import { Header } from '../components/Header';
@@ -77,14 +78,53 @@ function LastMatch({ match, crest }: { match: Match; crest?: string }) {
   return (
     <Link to={`/matches/${match.id}`} className="g card-link">
       <div className="b-label"><i />המשחק האחרון</div>
-      {/* Barcelona's goals on the right, next to Barcelona */}
-      <div className="b-score" dir="ltr">{match.opponentGoals}–{match.barcaGoals}</div>
-      <div className="b-mini">
+      {/* Scoreboard: Barcelona on the right, each score next to its team */}
+      <div className="b-board">
         <Crest src={crest} fallback={`${import.meta.env.BASE_URL}icons/crest.svg`} />
-        <span className="small">נגד</span>
+        <span className="b-board-score" dir="ltr">{match.opponentGoals}–{match.barcaGoals}</span>
         <Crest src={match.opponent.crest} />
       </div>
-      {o && <span className={`b-chip ${o}`}>{outcomeLabel[o]} · {formatDate(match.kickoff)}</span>}
+      <div className="small b-board-meta">{match.competition} · {formatDate(match.kickoff)}</div>
+      {o && <div className={`b-result-bar ${o}`} aria-label={outcomeLabel[o]} />}
+    </Link>
+  );
+}
+
+// Mini league table: Barcelona and the team right above (or below, when we lead), with the gap.
+function LeagueMini({ table, fallback }: { table?: CompetitionTables; fallback?: SiteData['standings'][number] }) {
+  const rows = table?.rows ?? [];
+  const i = rows.findIndex((r) => r.barca);
+  if (i < 0) {
+    if (!fallback) return null;
+    return (
+      <Link to="/tables" className="g card-link">
+        <div className="b-label"><i />{fallback.competition}</div>
+        <div className="b-num gold">{fallback.position}</div>
+        <div className="small">מקום · {fallback.points} נק׳</div>
+      </Link>
+    );
+  }
+  const us = rows[i];
+  const other = i === 0 ? rows[1] : rows[i - 1];
+  const pair = [us, other].filter(Boolean).sort((a, b) => a.position - b.position);
+  const gap = other ? us.points - other.points : 0;
+  return (
+    <Link to="/tables" className="g card-link b-mt">
+      <div className="b-label"><i />{table!.competition}</div>
+      <div className="b-mt-rows">
+        {pair.map((r) => (
+          <div key={r.position} className={`b-mt-row${r.barca ? ' me' : ''}`}>
+            <span className="b-mt-pos">{r.position}</span>
+            <span className="b-mt-team">{r.barca ? 'ברצלונה' : r.team}</span>
+            <b>{r.points}</b>
+          </div>
+        ))}
+      </div>
+      {other && (
+        <div className={`b-gap ${gap > 0 ? 'up' : gap < 0 ? 'down' : ''}`}>
+          {gap > 0 ? `▲ ${gap} נק׳ פער` : gap < 0 ? `▼ ${-gap} נק׳ מאחור` : 'שוויון בנקודות'}
+        </div>
+      )}
     </Link>
   );
 }
@@ -127,6 +167,8 @@ function LeaderCard({ leader, title }: { leader: Leader; title: string }) {
 }
 
 export function Home({ data }: { data: SiteData }) {
+  const tables = useJson<CompetitionTables[]>('tables.json');
+  const leagueTable = tables?.find((t) => t.rows.length > 0 && t.competition === data.standings[0]?.competition) ?? tables?.find((t) => t.rows.length > 0);
   const homeNews = (useLiveNews(data.news) ?? []).filter((n) => n.hasText ?? Boolean(n.text)).slice(0, 3);
   const sorted = [...data.matches].sort(byKickoff);
   const next = sorted.find((m) => m.status !== 'finished');
@@ -141,14 +183,7 @@ export function Home({ data }: { data: SiteData }) {
         <div className="bento">
         {next && <NextMatch match={next} crest={data.crest} />}
         {last && <LastMatch match={last} crest={data.crest} />}
-        {data.standings[0] && (
-          <Link to="/tables" className="g card-link">
-            <div className="b-label"><i />{data.standings[0].competition}</div>
-            <div className="b-num gold">{data.standings[0].position}</div>
-            <div className="small">מקום · {data.standings[0].points} נק׳</div>
-            {data.standings[0].note && <div className="small" style={{ marginTop: 4 }}>{data.standings[0].note}</div>}
-          </Link>
-        )}
+        {(leagueTable || data.standings[0]) && <LeagueMini table={leagueTable} fallback={data.standings[0]} />}
         {data.topScorer && <LeaderCard leader={data.topScorer} title="מלך השערים" />}
         {data.topAssister && <LeaderCard leader={data.topAssister} title="מלך הבישולים" />}
         {played.length > 0 && <Form matches={played.slice(0, 5)} />}

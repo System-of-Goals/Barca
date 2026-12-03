@@ -754,3 +754,25 @@ body::before {
 .legend-stats > div, .wage-totals > div { background: var(--card); border: 1px solid var(--line); border-radius: 20px; }
 .wage-row:nth-child(odd):not(.wage-head) { background: rgba(255, 255, 255, 0.03); }
 .legend-hero { background: linear-gradient(145deg, rgba(30, 111, 217, 0.45), rgba(60, 30, 120, 0.3) 50%, rgba(194, 24, 91, 0.45)); border-color: rgba(255, 255, 255, 0.14); }
+
+/* Home: last-match scoreboard and mini league table */
+.b-board { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 12px; }
+.b-board .b-crest { width: 40px; height: 40px; }
+.b-board-score { font-size: 30px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+.b-board-meta { text-align: center; margin-top: 6px; }
+.b-result-bar { height: 4px; border-radius: 4px; margin-top: 12px; }
+.b-result-bar.win { background: linear-gradient(90deg, #16a34a, #4ade80); box-shadow: 0 0 12px rgba(74, 222, 128, 0.6); }
+.b-result-bar.draw { background: linear-gradient(90deg, #64748b, #cbd5e1); box-shadow: 0 0 12px rgba(203, 213, 225, 0.4); }
+.b-result-bar.loss { background: linear-gradient(90deg, #b91c1c, #f87171); box-shadow: 0 0 12px rgba(248, 113, 113, 0.6); }
+.b-mt-rows { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
+.b-mt-row { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 12px; font-size: 13px; }
+.b-mt-row.me { background: linear-gradient(90deg, rgba(30, 111, 217, 0.3), rgba(194, 24, 91, 0.3)); font-weight: 800; }
+.b-mt-pos { color: var(--muted); font-weight: 800; min-width: 14px; }
+.b-mt-row.me .b-mt-pos { color: var(--gold); }
+.b-mt-team { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b-mt-row b { font-variant-numeric: tabular-nums; }
+.b-gap { margin-top: 8px; font-size: 11px; font-weight: 800; color: var(--muted); }
+.b-gap.up { color: #4ade80; }
+.b-gap.down { color: #f87171; }
+.b-board .b-crest, .b-board .crest-ph { width: 38px; height: 38px; flex-shrink: 0; }
+.b-board-score { white-space: nowrap; font-size: 28px; }
