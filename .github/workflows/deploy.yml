@@ -32,9 +32,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Player photos and crests are kept between runs, so each image is downloaded only once.
+      - uses: actions/cache@v4
+        with:
+          path: public/img
+          key: img-${{ github.run_id }}
+          restore-keys: img-
       - name: Fetch data from 365Scores
         run: node scripts/fetch-data.mjs
-        timeout-minutes: 8
+        timeout-minutes: 12
         env:
           FORCE_BACKUP: ${{ inputs.force_backup && '1' || '' }}
       - run: npm run build

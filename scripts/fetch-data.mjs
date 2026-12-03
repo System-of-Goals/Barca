@@ -4,7 +4,7 @@
 // If 365Scores fails, it keeps the last published data so the site never breaks.
 
 import { appendFileSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { collectTelegram } from './telegram.mjs';
 import { fromEspn } from './espn.mjs';
 
@@ -39,21 +39,40 @@ async function api(path) {
 
 // Images are copied into the site, so the browser never loads them from 365Scores.
 const saved = new Map();
+// Images are kept between runs (GitHub Actions cache of public/img), so each one is downloaded once.
+// Images 365Scores doesn't have are remembered too, so they aren't asked for again every run.
+const MISSING_FILE = `${IMG_DIR}/_missing.json`;
+let missingImages;
 async function saveImage(kind, id, version) {
   const file = `${kind.toLowerCase()}-${id}.png`;
   if (saved.has(file)) return saved.get(file);
+  if (!missingImages) missingImages = new Set(JSON.parse(await readFile(MISSING_FILE, 'utf8').catch(() => '[]')));
+  if (missingImages.has(file)) {
+    saved.set(file, undefined);
+    return undefined;
+  }
+  if (await stat(`${IMG_DIR}/${file}`).then((x) => x.size > 0).catch(() => false)) {
+    imageStats.cached++;
+    saved.set(file, `img/${file}`);
+    return saved.get(file);
+  }
   const url = `${IMG},d_${kind}:default1.png/v${version ?? 1}/${kind}/${id}`;
   try {
     const r = await fetch(url, { headers: HEADERS });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     await writeFile(`${IMG_DIR}/${file}`, Buffer.from(await r.arrayBuffer()));
+    imageStats.downloaded++;
     saved.set(file, `img/${file}`);
   } catch (e) {
-    console.warn(`image ${kind}/${id}: ${e.message}`);
+    if (/HTTP 404/.test(e.message)) {
+      missingImages.add(file);
+      await writeFile(MISSING_FILE, JSON.stringify([...missingImages])).catch(() => {});
+    } else console.warn(`image ${kind}/${id}: ${e.message}`);
     saved.set(file, undefined);
   }
   return saved.get(file);
 }
+const imageStats = { cached: 0, downloaded: 0 };
 
 // The season starts in July.
 function seasonStart(now = new Date()) {
@@ -157,7 +176,7 @@ function blank() {
 
 // Full details of one played (or live) match: events, lineups, statistics.
 // Written to public/data/matches/<id>.json, read by the match page.
-async function matchDetail(gameId, competition, finished, oppPhotos = false) {
+async function matchDetail(gameId, competition, finished) {
   const [{ game: g }, statsRes] = await Promise.all([
     api(`game/?gameId=${gameId}`),
     api(`game/stats/?games=${gameId}`).catch(() => ({})),
@@ -255,7 +274,7 @@ async function matchDetail(gameId, competition, finished, oppPhotos = false) {
     attendance: g.venue?.attendance,
     referee: g.officials?.[0]?.name,
     events,
-    lineups: { barca: await lineup(usC, true), opp: await lineup(themC, oppPhotos) },
+    lineups: { barca: await lineup(usC, true), opp: await lineup(themC, true) },
     stats,
   };
 }
@@ -303,7 +322,7 @@ async function competitionTables(id, name) {
           team: team?.name,
           barca: row.entity.competitorId === BARCA,
           value: row.stats?.[0]?.value ?? '',
-          photo: withPhotos && row.entity.competitorId === BARCA ? await saveImage('Athletes', row.entity.id, row.entity.imageVersion) : undefined,
+          photo: withPhotos ? await saveImage('Athletes', row.entity.id, row.entity.imageVersion) : undefined,
         });
       }
       if (list.length) out.push({ name: t.name, rows: list });
@@ -730,11 +749,9 @@ async function build() {
   // Details of every match that has started.
   await mkdir(`${OUT_DIR}/matches`, { recursive: true });
   let details = 0;
-  // Opponent players' photos only for the latest matches (all of them every 15 minutes would be hundreds of downloads).
-  const recent = new Set(matches.filter((x) => x.status !== 'scheduled').sort((a, b) => b.kickoff.localeCompare(a.kickoff)).slice(0, 4).map((x) => x.id));
   for (const m of matches.filter((x) => x.status !== 'scheduled')) {
     try {
-      const d = await matchDetail(m.id, m.competition, m.status === 'finished' && !isFriendly(m.competition), recent.has(m.id));
+      const d = await matchDetail(m.id, m.competition, m.status === 'finished' && !isFriendly(m.competition));
       if (m.venue === 'בית' || m.venue === 'חוץ') m.venue = d.venue ?? m.venue;
       await writeFile(`${OUT_DIR}/matches/${m.id}.json`, JSON.stringify(d));
       if (!details) console.log(`sample detail ${m.id}: ${d.events.length} events, ${d.stats.length} stats, lineup ${JSON.stringify(d.lineups.barca?.players?.slice(0, 2))}`);
@@ -878,7 +895,7 @@ async function main() {
   let data;
   try {
     data = await build();
-    console.log(`365Scores: ${data.matches.length} matches, ${data.standings.length} standings, ${saved.size} images`);
+    console.log(`365Scores: ${data.matches.length} matches, ${data.standings.length} standings, ${saved.size} images (${imageStats.downloaded} new, ${imageStats.cached} kept from earlier runs)`);
   } catch (e) {
     console.error(`365Scores failed: ${e.message}. Using the backup.`);
     let previous;
