@@ -20,30 +20,6 @@ const Crest = ({ m, size }: { m: Match; size?: number }) => {
   return src ? <img className="mr-crest" style={size ? { width: size, height: size } : undefined} src={src} alt="" /> : <span className="mr-crest crest-ph" />;
 };
 
-function Row({ m }: { m: Match }) {
-  const o = outcome(m);
-  const r = roundNo(m.round);
-  return (
-    <Link to={`/matches/${m.id}`} className="mr">
-      <Crest m={m} />
-      <div className="mr-main">
-        <div className="mr-name"><b>{m.opponent.name}</b> <span className="small">{m.home ? 'בית' : 'חוץ'}</span></div>
-        <div className="mr-meta">
-          <span className={`mr-comp${/האלופות/.test(m.competition) ? ' ucl' : ''}`}>{shortComp(m.competition)}{r ? ` · ${r}` : ''}</span>
-          <span>{formatWeekday(m.kickoff)} {formatDate(m.kickoff)}</span>
-        </div>
-      </div>
-      {m.status === 'live' ? (
-        <span className="mr-score live" dir="ltr">{m.opponentGoals ?? 0}–{m.barcaGoals ?? 0}</span>
-      ) : o ? (
-        <span className={`mr-score ${o}`} dir="ltr">{m.opponentGoals}–{m.barcaGoals}</span>
-      ) : (
-        <span className="mr-score time">{formatTime(m.kickoff)}</span>
-      )}
-    </Link>
-  );
-}
-
 function Calendar({ matches, initialMonth }: { matches: Match[]; initialMonth: string }) {
   const months = [...new Set(matches.map((m) => monthKey(m.kickoff)))].sort();
   const [month, setMonth] = useState(initialMonth);
