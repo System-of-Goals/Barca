@@ -336,10 +336,6 @@ async function competitionTables(id, name) {
       const other = mine === g.homeCompetitor ? g.awayCompetitor : g.homeCompetitor;
       return mine.score > other.score ? 'win' : mine.score < other.score ? 'loss' : 'draw';
     });
-    if (!globalThis.loggedRowKeys) {
-      globalThis.loggedRowKeys = true;
-      console.log(`standings row keys: ${Object.keys(r).join(',')}`);
-    }
     // Home / away record when 365Scores sends it (several possible shapes).
     const ha = (side) => {
       const w = r[`${side}GamesWon`] ?? r[side]?.gamesWon ?? r[`${side}Won`];
