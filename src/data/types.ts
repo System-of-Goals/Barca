@@ -228,7 +228,7 @@ export interface CareerSpell {
 }
 
 export interface Squad {
-  coach?: Player;
+  coach?: Player & { formations?: { formation: string; games: number }[] };
   players: Player[];
   // Which match the injured/suspended list comes from.
   unavailableSource?: { opponent?: string; date: string; upcoming: boolean };

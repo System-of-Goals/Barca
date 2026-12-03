@@ -8,6 +8,8 @@ import { formatDate } from '../lib/format';
 import { contractFor, contractSources } from '../data/contracts';
 import { honoursFor, honoursSource } from '../data/honours';
 import { storyFor, storiesSource } from '../data/stories';
+import { coachInfo } from '../data/coach';
+import { outcome } from '../lib/format';
 import { Money } from './Budget';
 import { useSiteData } from '../data/useSiteData';
 
@@ -82,14 +84,15 @@ export function SquadPage() {
       )}
 
       {squad.coach && filter === 'הכול' && (
-        <section className="card coach">
+        <Link to="/coach" className="card coach card-link">
           <Photo p={squad.coach} className="coach-photo" />
           <div>
             <div className="small">המאמן</div>
             <div className="leader-name">{squad.coach.fullName}</div>
             {squad.coach.nationality && <div className="small">{squad.coach.nationality}</div>}
           </div>
-        </section>
+          <span className="coach-more">לדף המאמן ›</span>
+        </Link>
       )}
 
       {groups.map((g) => {
@@ -404,6 +407,104 @@ export function PlayerPage() {
       {p.wikipedia && (
         <a className="more" href={p.wikipedia} target="_blank" rel="noreferrer" style={{ textAlign: 'center' }}>לערך בוויקיפדיה ↗</a>
       )}
+    </main>
+  );
+}
+
+export function CoachPage() {
+  const squad = useJson<Squad>('players.json');
+  const site = useSiteData();
+  const navigate = useNavigate();
+  if (squad === undefined) return <main className="page"><div className="soon">טוען…</div></main>;
+  const c = squad?.coach;
+  if (!c) return <main className="page"><h1 className="page-title">המאמן</h1><div className="card soon">פרטי המאמן יופיעו בעדכון הבא</div></main>;
+  const official = (site?.matches ?? []).filter((m) => m.status === 'finished' && !/ידידות|גאמפר/.test(m.competition));
+  const n = (o: string) => official.filter((m) => outcome(m) === o).length;
+  const pct = (x: number) => (official.length ? Math.round((x / official.length) * 100) : 0);
+  const gf = official.reduce((a, m) => a + (m.barcaGoals ?? 0), 0);
+  const ga = official.reduce((a, m) => a + (m.opponentGoals ?? 0), 0);
+  const top = c.formations?.[0];
+  const totalF = (c.formations ?? []).reduce((a, f) => a + f.games, 0);
+  return (
+    <main className="page">
+      <button className="back" onClick={() => (history.length > 1 ? navigate(-1) : navigate('/squad'))}>
+        <ChevronRight size={20} /> הסגל
+      </button>
+      <section className="card coach-hero">
+        <Photo p={c} className="coach-hero-photo" />
+        <span className="coach-role">המאמן</span>
+        <h1 className="coach-name">{c.fullName}</h1>
+        <div className="small" dir="ltr">{coachInfo.nameLatin}</div>
+        <div className="coach-tags">
+          {c.nationality && <span>{c.nationality}</span>}
+          {c.age ? <span>גיל {c.age}</span> : null}
+          <span>בברצלונה מאז {coachInfo.since}</span>
+        </div>
+      </section>
+
+      {official.length > 0 && (
+        <section className="card">
+          <div className="b-label"><i />העונה</div>
+          <div className="us-tiles">
+            <div><b>{official.length}</b><span>משחקים</span></div>
+            <div><b className="win-text">{n('win')}</b><span>ניצחונות</span></div>
+            <div><b>{n('draw')}</b><span>תיקו</span></div>
+            <div><b className="loss-text">{n('loss')}</b><span>הפסדים</span></div>
+          </div>
+          <div className="pv-bar">
+            <i className="win" style={{ width: `${pct(n('win'))}%` }} />
+            <i className="draw" style={{ width: `${pct(n('draw'))}%` }} />
+            <i className="loss" style={{ width: `${pct(n('loss'))}%` }} />
+          </div>
+          <div className="small" style={{ textAlign: 'center' }}>{pct(n('win'))}% ניצחונות · שערים <bdi dir="ltr">{gf}:{ga}</bdi> · משחקים רשמיים</div>
+        </section>
+      )}
+
+      <section className="card">
+        <div className="b-label"><i />תארים</div>
+        {coachInfo.titles.map((g) => (
+          <div key={g.with}>
+            <div className="pv-sub">{g.kind === 'barca' ? '🔵🔴' : g.kind === 'national' ? '🌍' : '🏟️'} עם {g.with}</div>
+            {g.items.map((t) => (
+              <div key={t.name} className="coach-title">
+                <span className="coach-title-n">{t.seasons.length}</span>
+                <div><b>{t.name}</b><div className="small">{t.seasons.map((x, i) => <span key={x}>{i ? ' · ' : ''}<bdi dir="ltr">{x}</bdi></span>)}</div></div>
+              </div>
+            ))}
+          </div>
+        ))}
+      </section>
+
+      {top && (
+        <section className="card">
+          <div className="b-label"><i />מערך מועדף העונה</div>
+          <div className="coach-form">
+            <b dir="ltr">{top.formation}</b>
+            <span className="small">ב-{top.games} מתוך {totalF} משחקים</span>
+          </div>
+          {(c.formations ?? []).length > 1 && (
+            <div className="small" style={{ marginTop: 6 }}>
+              גם: {c.formations!.slice(1).map((f, i) => <span key={f.formation}>{i ? ' · ' : ''}<bdi dir="ltr">{f.formation}</bdi> ({f.games})</span>)}
+            </div>
+          )}
+        </section>
+      )}
+
+      <section className="card">
+        <div className="b-label"><i />קריירה כמאמן</div>
+        <div className="timeline">
+          {coachInfo.career.map((x, i) => (
+            <div key={i} className="spell">
+              <span className={`spell-dot ${x.now ? 'now' : ''}`} />
+              <div className="spell-main">
+                <div className="spell-team">{x.team}</div>
+                <div className="small"><bdi>{x.years}</bdi>{x.role ? ` · ${x.role}` : ''}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+      <div className="small" style={{ textAlign: 'center' }}>{coachInfo.note}</div>
     </main>
   );
 }

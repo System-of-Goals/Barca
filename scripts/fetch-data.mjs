@@ -805,11 +805,15 @@ async function build() {
   // Details of every match that has started.
   await mkdir(`${OUT_DIR}/matches`, { recursive: true });
   let details = 0;
+  const formations = new Map();
   for (const m of matches.filter((x) => x.status !== 'scheduled')) {
     try {
       const d = await matchDetail(m.id, m.competition, m.status === 'finished' && !isFriendly(m.competition));
       if (m.venue === 'בית' || m.venue === 'חוץ') m.venue = d.venue ?? m.venue;
       await writeFile(`${OUT_DIR}/matches/${m.id}.json`, JSON.stringify(d));
+      // Coach page: how often each formation was used in official finished matches.
+      const f = d.lineups?.barca?.formation;
+      if (f && m.status === 'finished' && !isFriendly(m.competition)) formations.set(f, (formations.get(f) ?? 0) + 1);
       if (!details) {
         const subs = d.events.filter((e) => e.kind === 'sub');
         console.log(`sample detail ${m.id}: ${d.events.length} events (${subs.length} subs, e.g. ${JSON.stringify(subs[0] ?? null)}), ${d.stats.length} stats`);
@@ -834,6 +838,7 @@ async function build() {
 
   try {
     const squad = await squadFile();
+    if (squad.coach) squad.coach.formations = [...formations.entries()].sort((a, b) => b[1] - a[1]).map(([formation, games]) => ({ formation, games }));
     globalThis.lastSquad = squad;
     try {
       const c = await careers(squad.players);

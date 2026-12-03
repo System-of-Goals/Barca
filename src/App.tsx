@@ -4,7 +4,7 @@ import { Home } from './pages/Home';
 import { Matches } from './pages/Matches';
 import { MatchPage } from './pages/MatchPage';
 import { Tables } from './pages/Tables';
-import { PlayerPage, SquadPage } from './pages/Squad';
+import { PlayerPage, SquadPage, CoachPage } from './pages/Squad';
 import { History, HistoryChapter, LegendPage } from './pages/History';
 import { Budget } from './pages/Budget';
 import { About } from './pages/About';
@@ -26,6 +26,7 @@ export function App() {
         <Route path="/more" element={<More />} />
         <Route path="/squad" element={<SquadPage />} />
         <Route path="/players/:id" element={<PlayerPage />} />
+        <Route path="/coach" element={<CoachPage />} />
         <Route path="/history" element={<History />} />
         <Route path="/history/legends/:n" element={<LegendPage />} />
         <Route path="/history/:chapter" element={<HistoryChapter />} />
