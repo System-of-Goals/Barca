@@ -714,3 +714,43 @@ body::before {
 .ring.loss { background: rgba(239, 68, 68, 0.15); color: #f87171; }
 .match-score { color: var(--text); }
 .score { color: var(--text); }
+
+/* ---------- Modern theme: tables, squad, player page ---------- */
+.table-card { padding: 8px; }
+.t-row { border-radius: 12px; }
+.t-row + .t-row { border-top-color: var(--line); }
+.t-row.barca { background: linear-gradient(90deg, rgba(30, 111, 217, 0.28), rgba(194, 24, 91, 0.28)); outline: 1px solid rgba(255, 255, 255, 0.1); }
+.t-pts { color: var(--gold); }
+.zone-legend { color: var(--muted); }
+.rank-photo { border: 2px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.06); }
+.rank-photo img { background: #fff; }
+.rank-row.barca .rank-photo { border-color: rgba(245, 197, 24, 0.8); }
+.rank-value { color: var(--gold); font-weight: 900; }
+
+.squad-grid { gap: 10px; }
+.player-card { border-radius: 20px; background: var(--card); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: 10px 4px 12px; }
+.player-photo { border: 2px solid rgba(245, 197, 24, 0.75); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+.player-photo img { background: #fff; }
+.player-num { top: 8px; right: 10px; font-size: 15px; color: var(--gold); text-shadow: 0 0 10px rgba(245, 197, 24, 0.4); }
+.coach-photo { border: 2px solid rgba(245, 197, 24, 0.75); }
+
+.player-hero {
+  position: relative;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(145deg, rgba(30, 111, 217, 0.6), rgba(60, 30, 120, 0.35) 50%, rgba(194, 24, 91, 0.6));
+}
+.player-hero::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 26px, transparent 26px 52px); pointer-events: none; }
+.player-hero > * { position: relative; }
+.player-hero-num { font-size: 120px; background: linear-gradient(180deg, #fff 10%, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35)); }
+.player-hero-photo { border: 3px solid rgba(245, 197, 24, 0.9); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 30px rgba(245, 197, 24, 0.18); }
+.player-hero-text { background: linear-gradient(180deg, rgba(5, 7, 15, 0) 0%, rgba(5, 7, 15, 0.55) 100%); }
+.stat-tile { border-radius: 20px; background: var(--card); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: 12px 2px; }
+.stat-tile-num { color: var(--text); }
+.stat-tiles .stat-tile:first-child .stat-tile-num { color: var(--gold); }
+.season-grid b { color: var(--text); }
+
+/* Legends, honours, budget tables follow the same glass look */
+.legend-stats > div, .wage-totals > div { background: var(--card); border: 1px solid var(--line); border-radius: 20px; }
+.wage-row:nth-child(odd):not(.wage-head) { background: rgba(255, 255, 255, 0.03); }
+.legend-hero { background: linear-gradient(145deg, rgba(30, 111, 217, 0.45), rgba(60, 30, 120, 0.3) 50%, rgba(194, 24, 91, 0.45)); border-color: rgba(255, 255, 255, 0.14); }
