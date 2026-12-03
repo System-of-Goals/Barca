@@ -37,21 +37,57 @@ function EventRow({ e }: { e: MatchEvent }) {
   );
 }
 
-const Avatar = ({ p, small }: { p: LineupPlayer; small?: boolean }) =>
-  p.photo ? (
-    <span className={`pitch-photo${small ? ' sm' : ''}`}>
-      <img src={asset(p.photo)} alt="" loading="lazy" />
-      {p.number !== undefined && <span className="pitch-badge">{p.number}</span>}
+interface Marks { goals: string[]; assists: number; yellow: boolean; red: boolean; off?: string }
+
+const MarkBadges = ({ m }: { m?: Marks }) =>
+  m && (m.goals.length || m.assists || m.yellow || m.red) ? (
+    <span className="pm-marks">
+      {m.goals.length > 0 && <span className="pm">⚽{m.goals.length > 1 ? `×${m.goals.length}` : ''}</span>}
+      {m.assists > 0 && <span className="pm">👟{m.assists > 1 ? `×${m.assists}` : ''}</span>}
+      {(m.red || m.yellow) && <span className="pm"><i className={`pm-card ${m.red ? 'red' : 'yellow'}`} /></span>}
     </span>
-  ) : (
-    <span className={`pitch-num${small ? ' sm' : ''}`}>{p.number ?? ''}</span>
-  );
+  ) : null;
+
+const Avatar = ({ p, small, marks }: { p: LineupPlayer; small?: boolean; marks?: Marks }) => (
+  <span className="pm-wrap">
+    {p.photo ? (
+      <span className={`pitch-photo${small ? ' sm' : ''}`}>
+        <img src={asset(p.photo)} alt="" loading="lazy" />
+        {p.number !== undefined && <span className="pitch-badge">{p.number}</span>}
+      </span>
+    ) : (
+      <span className={`pitch-num${small ? ' sm' : ''}`}>{p.number ?? ''}</span>
+    )}
+    <MarkBadges m={marks} />
+    {marks?.off && <span className="pm-off">⬇ {marks.off}</span>}
+  </span>
+);
+
+// Goals, assists, cards and substitutions per player name, from the match events of one team.
+function marksFrom(events: MatchEvent[], benchNames: Set<string>) {
+  const map = new Map<string, Marks>();
+  const get = (n: string) => map.get(n) ?? (map.set(n, { goals: [], assists: 0, yellow: false, red: false }), map.get(n)!);
+  for (const e of events) {
+    if (e.kind === 'goal' && e.player && !/עצמי/.test(e.label)) {
+      get(e.player).goals.push(e.minute);
+      if (e.extra[0]) get(e.extra[0]).assists++;
+    } else if (e.kind === 'yellow' && e.player) get(e.player).yellow = true;
+    else if (e.kind === 'red' && e.player) get(e.player).red = true;
+    else if (e.kind === 'sub') {
+      const names = [e.player, ...e.extra].filter(Boolean) as string[];
+      const off = names.find((n) => !benchNames.has(n));
+      if (off && names.length > 1) get(off).off = e.minute;
+    }
+  }
+  return map;
+}
 
 const Rating = ({ r }: { r?: number }) =>
   r !== undefined && r > 0 ? <span className={`rating ${r >= 7 ? 'hi' : r < 6 ? 'lo' : ''}`}>{r.toFixed(1)}</span> : null;
 
 // Vertical pitch (fits a phone): own goal at the bottom, attack upwards.
-function Pitch({ lineup, subs }: { lineup: Lineup; subs: MatchEvent[] }) {
+function Pitch({ lineup, events }: { lineup: Lineup; events: MatchEvent[] }) {
+  const subs = events.filter((e) => e.kind === 'sub');
   const starters = lineup.players.filter((p) => p.starting && p.line !== undefined && p.side !== undefined);
   const bench = lineup.players.filter((p) => !p.starting && (p.number ?? 0) >= 0);
   // A substitution event names both players; the one sitting on the bench is the one coming on.
@@ -65,6 +101,8 @@ function Pitch({ lineup, subs }: { lineup: Lineup; subs: MatchEvent[] }) {
   const used = bench.filter((p) => cameOn.has(p.name) || (p.rating ?? 0) > 0)
     .sort((a, b) => parseInt(cameOn.get(a.name)?.minute ?? '99') - parseInt(cameOn.get(b.name)?.minute ?? '99'));
   const unused = bench.filter((p) => !used.includes(p));
+  const marks = marksFrom(events, benchNames);
+  const any = [...marks.values()].some((m) => m.goals.length || m.assists || m.yellow || m.red || m.off);
   return (
     <>
       <div className="pitch">
@@ -75,12 +113,17 @@ function Pitch({ lineup, subs }: { lineup: Lineup; subs: MatchEvent[] }) {
             className="pitch-player"
             style={{ bottom: `${7 + (p.line! / 100) * 80}%`, left: `${10 + (p.side! / 100) * 80}%` }}
           >
-            <Avatar p={p} />
+            <Avatar p={p} marks={marks.get(p.name)} />
             <span className="pitch-name">{p.name}</span>
             <Rating r={p.rating} />
           </div>
         ))}
       </div>
+      {any && (
+        <div className="pm-legend">
+          <span>⚽ שער</span><span>👟 בישול</span><span><i className="pm-card yellow" /> צהוב</span><span><i className="pm-card red" /> אדום</span><span className="loss-text">⬇ יצא</span>
+        </div>
+      )}
       {used.length > 0 && (
         <div className="bench">
           <div className="b-label"><i />חילופים</div>
@@ -91,6 +134,17 @@ function Pitch({ lineup, subs }: { lineup: Lineup; subs: MatchEvent[] }) {
                 <Avatar p={p} />
                 <div className="sub-text">
                   <b>{p.name}</b>
+                  {(() => {
+                    const m = marks.get(p.name);
+                    if (!m) return null;
+                    return (
+                      <span className="sub-marks">
+                        {m.goals.map((g, i) => <span key={i} className="sub-chip">⚽ {g}</span>)}
+                        {m.assists > 0 && <span className="sub-chip">👟{m.assists > 1 ? ` ×${m.assists}` : ''}</span>}
+                        {(m.red || m.yellow) && <span className="sub-chip"><i className={`pm-card ${m.red ? 'red' : 'yellow'}`} /></span>}
+                      </span>
+                    );
+                  })()}
                   {c && <div className="small"><span className="sub-in">⬆</span> {c.minute}{c.replaced ? ` · במקום ${c.replaced}` : ''}</div>}
                 </div>
                 <Rating r={p.rating} />
@@ -367,7 +421,7 @@ export function MatchPage({ data }: { data: SiteData }) {
                 <button className={team === 'opp' ? 'chip active' : 'chip'} onClick={() => setTeam('opp')}>{match.opponent.name}</button>
                 {lineup?.formation && <span className="small" style={{ marginInlineStart: 'auto', alignSelf: 'center' }}>מערך <bdi dir="ltr">{lineup.formation}</bdi></span>}
               </div>
-              {lineup ? <Pitch lineup={lineup} subs={(detail?.events ?? []).filter((e) => e.kind === 'sub' && e.side === team)} /> : <div className="soon">ההרכבים עוד לא פורסמו</div>}
+              {lineup ? <Pitch lineup={lineup} events={(detail?.events ?? []).filter((e) => e.side === team)} /> : <div className="soon">ההרכבים עוד לא פורסמו</div>}
             </section>
           )}
 
