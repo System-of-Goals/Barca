@@ -336,7 +336,20 @@ async function competitionTables(id, name) {
       const other = mine === g.homeCompetitor ? g.awayCompetitor : g.homeCompetitor;
       return mine.score > other.score ? 'win' : mine.score < other.score ? 'loss' : 'draw';
     });
+    if (!globalThis.loggedRowKeys) {
+      globalThis.loggedRowKeys = true;
+      console.log(`standings row keys: ${Object.keys(r).join(',')}`);
+    }
+    // Home / away record when 365Scores sends it (several possible shapes).
+    const ha = (side) => {
+      const w = r[`${side}GamesWon`] ?? r[side]?.gamesWon ?? r[`${side}Won`];
+      const d = r[`${side}GamesEven`] ?? r[side]?.gamesEven ?? r[`${side}Even`] ?? r[`${side}Drawn`];
+      const l = r[`${side}GamesLost`] ?? r[side]?.gamesLost ?? r[`${side}Lost`];
+      return typeof w === 'number' && typeof l === 'number' ? { won: w, drawn: d ?? 0, lost: l } : undefined;
+    };
     rows.push({
+      home: ha('home'),
+      away: ha('away'),
       position: r.position,
       team: r.competitor.name,
       crest: await saveImage('Competitors', r.competitor.id, r.competitor.imageVersion),

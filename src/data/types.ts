@@ -157,6 +157,8 @@ export interface TableRow {
   goalsFor: number;
   goalsAgainst: number;
   points: number;
+  home?: { won: number; drawn: number; lost: number };
+  away?: { won: number; drawn: number; lost: number };
   form: ('win' | 'draw' | 'loss')[];
 }
 
