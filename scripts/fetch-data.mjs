@@ -157,7 +157,7 @@ function blank() {
 
 // Full details of one played (or live) match: events, lineups, statistics.
 // Written to public/data/matches/<id>.json, read by the match page.
-async function matchDetail(gameId, competition, finished) {
+async function matchDetail(gameId, competition, finished, oppPhotos = false) {
   const [{ game: g }, statsRes] = await Promise.all([
     api(`game/?gameId=${gameId}`),
     api(`game/stats/?games=${gameId}`).catch(() => ({})),
@@ -255,7 +255,7 @@ async function matchDetail(gameId, competition, finished) {
     attendance: g.venue?.attendance,
     referee: g.officials?.[0]?.name,
     events,
-    lineups: { barca: await lineup(usC, true), opp: await lineup(themC, false) },
+    lineups: { barca: await lineup(usC, true), opp: await lineup(themC, oppPhotos) },
     stats,
   };
 }
@@ -730,9 +730,11 @@ async function build() {
   // Details of every match that has started.
   await mkdir(`${OUT_DIR}/matches`, { recursive: true });
   let details = 0;
+  // Opponent players' photos only for the latest matches (all of them every 15 minutes would be hundreds of downloads).
+  const recent = new Set(matches.filter((x) => x.status !== 'scheduled').sort((a, b) => b.kickoff.localeCompare(a.kickoff)).slice(0, 4).map((x) => x.id));
   for (const m of matches.filter((x) => x.status !== 'scheduled')) {
     try {
-      const d = await matchDetail(m.id, m.competition, m.status === 'finished' && !isFriendly(m.competition));
+      const d = await matchDetail(m.id, m.competition, m.status === 'finished' && !isFriendly(m.competition), recent.has(m.id));
       if (m.venue === 'בית' || m.venue === 'חוץ') m.venue = d.venue ?? m.venue;
       await writeFile(`${OUT_DIR}/matches/${m.id}.json`, JSON.stringify(d));
       if (!details) console.log(`sample detail ${m.id}: ${d.events.length} events, ${d.stats.length} stats, lineup ${JSON.stringify(d.lineups.barca?.players?.slice(0, 2))}`);
