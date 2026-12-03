@@ -940,3 +940,9 @@ body::before {
 .sub-when { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
 .sub-min { font-size: 11px; font-weight: 900; color: #04110a; background: #4ade80; border-radius: 999px; padding: 1px 7px; }
 .pm-off { background: rgba(239, 68, 68, 0.95); box-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }
+
+/* Marks label above the player's photo (doesn't cover the face or the number) */
+.pm-marks, .pm-off { display: none; }
+.pm-pill { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 6px; border-radius: 9px; background: var(--night); border: 1px solid rgba(255, 255, 255, 0.22); font-size: 10px; font-weight: 900; color: #fff; white-space: nowrap; line-height: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); z-index: 2; }
+.pm-pill span { display: inline-flex; align-items: center; gap: 1px; }
+.pm-pill-off { color: #f87171; }

@@ -106,12 +106,14 @@ function EventsTimeline({ events, lineups, opponent }: { events: MatchEvent[]; l
 
 interface Marks { goals: string[]; assists: number; yellow: boolean; red: boolean; off?: string }
 
-const MarkBadges = ({ m }: { m?: Marks }) =>
-  m && (m.goals.length || m.assists || m.yellow || m.red) ? (
-    <span className="pm-marks">
-      {m.goals.length > 0 && <span className="pm">⚽{m.goals.length > 1 ? `×${m.goals.length}` : ''}</span>}
-      {m.assists > 0 && <span className="pm">👟{m.assists > 1 ? `×${m.assists}` : ''}</span>}
-      {(m.red || m.yellow) && <span className="pm"><i className={`pm-card ${m.red ? 'red' : 'yellow'}`} /></span>}
+// One small label above the photo: goals, assists, card and the minute the player came off.
+const MarkPill = ({ m }: { m?: Marks }) =>
+  m && (m.goals.length || m.assists || m.yellow || m.red || m.off) ? (
+    <span className="pm-pill" dir="ltr">
+      {m.goals.length > 0 && <span>⚽{m.goals.length > 1 ? m.goals.length : ''}</span>}
+      {m.assists > 0 && <span>👟{m.assists > 1 ? m.assists : ''}</span>}
+      {(m.red || m.yellow) && <i className={`pm-card ${m.red ? 'red' : 'yellow'}`} />}
+      {m.off && <span className="pm-pill-off">⬇{m.off}</span>}
     </span>
   ) : null;
 
@@ -125,8 +127,7 @@ const Avatar = ({ p, small, marks }: { p: LineupPlayer; small?: boolean; marks?:
     ) : (
       <span className={`pitch-num${small ? ' sm' : ''}`}>{p.number ?? ''}</span>
     )}
-    <MarkBadges m={marks} />
-    {marks?.off && <span className="pm-off">⬇ {marks.off}</span>}
+    <MarkPill m={marks} />
   </span>
 );
 
@@ -283,7 +284,7 @@ function Pitch({ lineup, events, squad }: { lineup: Lineup; events: MatchEvent[]
           <div
             key={p.id}
             className={`pitch-player${p.stats?.length ? ' tappable' : ''}`}
-            style={{ bottom: `${7 + (p.line! / 100) * 80}%`, left: `${10 + (p.side! / 100) * 80}%` }}
+            style={{ bottom: `${6 + (p.line! / 100) * 75}%`, left: `${10 + (p.side! / 100) * 80}%` }}
             onClick={() => openFor(p)}
           >
             <Avatar p={p} marks={marks.get(p.name)} />
