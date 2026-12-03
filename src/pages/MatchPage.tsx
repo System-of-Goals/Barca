@@ -456,23 +456,36 @@ function FormStrip({ title, games }: { title: string; games: FormGame[] }) {
   );
 }
 
-function MissingList({ title, list }: { title: string; list: MissingPlayer[] }) {
+// Short forms for the compact missing-players strip.
+const shortReason = (r?: string) =>
+  (r ?? '').replace(/^פציעה\s*(ב|ה)?/, '').replace(/\s+(האחורי|הקדמי|הפנימי|החיצוני)$/, '').replace(/^ה?(שריר|ברך|קרסול)/, '$1').trim();
+const shortReturn = (r?: string) => (r ?? '').replace(/^(תחילת|אמצע|סוף)\s+/, '').replace(/\s+20\d\d$/, '').replace('שבועות', 'שב׳');
+
+function MissingStrip({ title, crest, list }: { title: string; crest?: string; list: MissingPlayer[] }) {
   return (
-    <div className="pv-missing">
-      <div className="pv-sub">{title} · {list.length}</div>
-      {list.length === 0 ? (
-        <div className="small">לא פורסמו חסרים</div>
-      ) : (
-        list.map((m) => (
-          <div key={m.playerId} className="pv-mi">
-            <span className={`pv-ic ${m.kind}`}>{m.kind === 'injury' ? '🩹' : '🟥'}</span>
-            <div className="pv-mi-text">
-              <b>{m.name}</b>
-              <div className="small">{m.reason || (m.kind === 'suspension' ? 'השעיה' : 'סיבה לא פורסמה')}</div>
-            </div>
-            {m.expectedReturn && <span className="pv-ret">חוזר: {m.expectedReturn}</span>}
-          </div>
-        ))
+    <div className="ms-team">
+      <div className="ms-head">
+        <img src={asset(crest) ?? (title === 'ברצלונה' ? `${import.meta.env.BASE_URL}icons/crest.svg` : '')} alt="" style={crest || title === 'ברצלונה' ? undefined : { display: 'none' }} />
+        <b>{title}</b>
+        <span className={`ms-count${list.length ? '' : ' none'}`}>{list.length ? `${list.length} ${list.length === 1 ? 'חסר' : 'חסרים'}` : 'אין חסרים'}</span>
+      </div>
+      {list.length > 0 && (
+        <div className="ms-strip">
+          {list.map((m) => {
+            const sus = m.kind === 'suspension';
+            return (
+              <div key={m.playerId} className="ms-p">
+                <span className="ms-av">
+                  {m.photo ? <img src={asset(m.photo)} alt="" loading="lazy" /> : <b>{(m.name ?? '?').slice(0, 1)}</b>}
+                  <span className="ms-ic">{sus ? '🟥' : '🩹'}</span>
+                </span>
+                <b className="ms-name">{m.name}</b>
+                <span className={`ms-why${sus ? ' sus' : ''}`}>{shortReason(m.reason) || (sus ? 'השעיה' : 'לא פורסם')}</span>
+                {m.expectedReturn && <span className="ms-ret">{shortReturn(m.expectedReturn)}</span>}
+              </div>
+            );
+          })}
+        </div>
       )}
     </div>
   );
@@ -510,35 +523,40 @@ function TableBattle({ table, opponent, oppCrest }: { table?: CompetitionTables;
   );
 }
 
-function HeadToHead({ games }: { games: FormGame[] }) {
+function HeadToHead({ games, crest, oppCrest, opponent, matches }: { games: FormGame[]; crest?: string; oppCrest?: string; opponent: string; matches: Match[] }) {
   const n = (r: FormGame['result']) => games.filter((g) => g.result === r).length;
-  const pct = (r: FormGame['result']) => `${(n(r) / games.length) * 100}%`;
+  const mmYY = (iso: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', month: '2-digit', year: '2-digit' }).format(new Date(iso));
   return (
     <section className="card">
       <div className="b-label"><i />מפגשים קודמים · {games.length} אחרונים</div>
-      <div className="pv-bar">
-        <i className="win" style={{ width: pct('win') }} />
-        <i className="draw" style={{ width: pct('draw') }} />
-        <i className="loss" style={{ width: pct('loss') }} />
+      <div className="h2h-board">
+        <div className="h2h-side"><img src={asset(crest) ?? `${import.meta.env.BASE_URL}icons/crest.svg`} alt="" /><span>ברצלונה</span></div>
+        <div className="h2h-num"><b className="win-text">{n('win')}</b><span>ניצחונות</span></div>
+        <div className="h2h-num"><b>{n('draw')}</b><span>תיקו</span></div>
+        <div className="h2h-num"><b className="loss-text">{n('loss')}</b><span>הפסדים</span></div>
+        <div className="h2h-side">{oppCrest ? <img src={asset(oppCrest)} alt="" /> : <span className="crest-ph" />}<span>{opponent}</span></div>
       </div>
-      <div className="pv-legend">
-        <span className="win-text">{n('win')} ניצחונות</span>
-        <span className="draw-text">{n('draw')} תיקו</span>
-        <span className="loss-text">{n('loss')} הפסדים</span>
+      <div className="h2h-chips">
+        {games.map((g, i) => {
+          const local = matches.find((m) => m.status === 'finished' && Math.abs(new Date(m.kickoff).getTime() - new Date(g.date).getTime()) < 36e5 * 6);
+          const body = (
+            <>
+              <b dir="ltr">{g.against}–{g.for}</b>
+              <span>{mmYY(g.date)} · {g.home ? 'ב' : 'ח'}</span>
+            </>
+          );
+          return local ? (
+            <Link key={i} to={`/matches/${local.id}`} className={`h2h-chip ${g.result}`}>{body}</Link>
+          ) : (
+            <div key={i} className={`h2h-chip ${g.result}`} title={`${g.competition} · ${fullDate(g.date)}`}>{body}</div>
+          );
+        })}
       </div>
-      {games.map((g, i) => (
-        <div key={i} className="pv-h2h">
-          <span className={`ring tiny ${g.result}`}>{letter[g.result]}</span>
-          <b dir="ltr">{g.against}–{g.for}</b>
-          <span className="small">{g.competition} · {g.home ? 'בית' : 'חוץ'}</span>
-          <span className="pv-date">{fullDate(g.date)}</span>
-        </div>
-      ))}
     </section>
   );
 }
 
-function Preview({ p, match, table }: { p: MatchPreview; match: Match; table?: CompetitionTables }) {
+function Preview({ p, match, table, crest, matches }: { p: MatchPreview; match: Match; table?: CompetitionTables; crest?: string; matches: Match[] }) {
   return (
     <>
       <TableBattle table={table} opponent={match.opponent.name} oppCrest={match.opponent.crest} />
@@ -548,12 +566,12 @@ function Preview({ p, match, table }: { p: MatchPreview; match: Match; table?: C
         <FormStrip title={match.opponent.name} games={p.form.opp} />
       </section>
       <section className="card">
-        <div className="b-label"><i />חסרים</div>
-        <MissingList title="ברצלונה" list={p.missing.barca} />
-        <MissingList title={match.opponent.name} list={p.missing.opp} />
+        <div className="b-label missing-label"><i />חסרים</div>
+        <MissingStrip title="ברצלונה" crest={crest} list={p.missing.barca} />
+        <MissingStrip title={match.opponent.name} crest={match.opponent.crest} list={p.missing.opp} />
         <div className="small" style={{ marginTop: 8 }}>הרשימה מתעדכנת ככל שהמשחק מתקרב.</div>
       </section>
-      {p.h2h.length > 0 && <HeadToHead games={p.h2h} />}
+      {p.h2h.length > 0 && <HeadToHead games={p.h2h} crest={crest} oppCrest={match.opponent.crest} opponent={match.opponent.name} matches={matches} />}
     </>
   );
 }
@@ -589,7 +607,7 @@ export function MatchPage({ data }: { data: SiteData }) {
       <Hero m={match} crest={data.crest} venue={detail?.venue} />
 
 
-      {match.status === 'scheduled' && detail?.preview && <Preview p={detail.preview} match={match} table={tables?.find((t) => t.competition === match.competition && t.rows.length > 0)} />}
+      {match.status === 'scheduled' && detail?.preview && <Preview p={detail.preview} match={match} crest={data.crest} matches={data.matches} table={tables?.find((t) => t.competition === match.competition && t.rows.length > 0)} />}
       {match.status === 'scheduled' && !detail?.preview && detail !== undefined && (
         <div className="card soon">פרטים לקראת המשחק (כושר, חסרים ומפגשים קודמים) יופיעו כשהמשחק יהיה בין שני המשחקים הקרובים.</div>
       )}

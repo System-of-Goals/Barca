@@ -124,6 +124,7 @@ export interface MissingPlayer {
   kind: 'injury' | 'suspension';
   reason?: string;
   expectedReturn?: string;
+  photo?: string;
 }
 
 export interface MatchPreview {

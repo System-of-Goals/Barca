@@ -130,8 +130,17 @@ function missingPlayers(game, side = 'barca') {
         kind: suspended ? 'suspension' : 'injury',
         reason,
         expectedReturn: returnInHebrew(m.injury?.expectedReturn),
+        imageVersion: people.get(m.id)?.imageVersion,
       };
     });
+}
+// Adds each missing player's photo (kept between runs like all images).
+async function withPhotos(list) {
+  for (const p of list) {
+    if (/^\d+$/.test(p.playerId)) p.photo = await saveImage('Athletes', p.playerId, p.imageVersion);
+    delete p.imageVersion;
+  }
+  return list;
 }
 
 function splitCompetition(name = '') {
@@ -709,7 +718,7 @@ async function matchPreview(gameId) {
   }
   const preview = {
     form: { barca: await lastFive(BARCA).catch(() => []), opp: await lastFive(them.id).catch(() => []) },
-    missing: { barca: missingPlayers(g, 'barca'), opp: missingPlayers(g, 'opp') },
+    missing: { barca: await withPhotos(missingPlayers(g, 'barca')), opp: await withPhotos(missingPlayers(g, 'opp')) },
     h2h: [],
   };
   // Previous meetings between the two teams.
