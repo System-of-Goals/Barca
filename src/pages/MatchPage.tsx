@@ -299,7 +299,7 @@ function Pitch({ lineup, events, squad }: { lineup: Lineup; events: MatchEvent[]
       )}
       {used.length > 0 && (
         <div className="bench">
-          <div className="b-label"><i />חילופים</div>
+          <div className="b-label"><i />חילופים · {used.length}</div>
           {used.map((p) => {
             const c = cameOn.get(p.name);
             return (
@@ -318,7 +318,12 @@ function Pitch({ lineup, events, squad }: { lineup: Lineup; events: MatchEvent[]
                       </span>
                     );
                   })()}
-                  {c && <div className="small"><span className="sub-in">⬆</span> {c.minute}{c.replaced ? ` · במקום ${c.replaced}` : ''}</div>}
+                  {c && (
+                    <div className="sub-when">
+                      <span className="sub-min" dir="ltr">⬆ {c.minute}</span>
+                      {c.replaced && <span className="small">במקום {c.replaced}</span>}
+                    </div>
+                  )}
                 </div>
                 <Rating r={p.rating} />
               </div>

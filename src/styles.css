@@ -936,3 +936,7 @@ body::before {
 .tl-card.opp .tl-text .tl-score { text-align: left; }
 .tl-mark { position: relative; display: flex; justify-content: center; margin: 14px 0; }
 .tl-mark span { z-index: 1; font-size: 11px; font-weight: 900; padding: 4px 12px; border-radius: 999px; background: #0e111c; border: 1px solid rgba(255, 255, 255, 0.15); color: #cfd6e6; }
+
+.sub-when { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+.sub-min { font-size: 11px; font-weight: 900; color: #04110a; background: #4ade80; border-radius: 999px; padding: 1px 7px; }
+.pm-off { background: rgba(239, 68, 68, 0.95); box-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }

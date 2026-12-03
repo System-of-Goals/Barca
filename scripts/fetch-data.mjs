@@ -213,25 +213,21 @@ async function matchDetail(gameId, competition, finished) {
     return m ? m.shortName || m.name : undefined;
   };
 
+  const eventNameHe = (n) => ({ Substitution: 'חילוף', Woodwork: 'פגיעה במשקוף', 'Penalty Missed': 'החמצת פנדל', 'Own Goal': 'שער עצמי', VAR: 'בדיקת VAR' })[n] ?? n;
   const kindOf = (t) => {
     if (t.id === 1) return 'goal';
-    if (/חילוף/.test(t.name)) return 'sub';
+    if (t.id === 1000 || /חילוף|החלפ|substitution/i.test(t.name ?? '')) return 'sub';
     if (/צהוב/.test(t.name) || /צהוב/.test(t.subTypeName ?? '')) return 'yellow';
     if (/אדום/.test(t.name) || /אדום/.test(t.subTypeName ?? '')) return 'red';
     return 'other';
   };
-  if (!globalThis.loggedEventTypes && (g.events ?? []).length > 5) {
-    globalThis.loggedEventTypes = true;
-    const types = [...new Set(g.events.map((e) => `${e.eventType?.id}:${e.eventType?.name}${e.eventType?.subTypeName ? '/' + e.eventType.subTypeName : ''}`))];
-    console.log(`event types ${gameId}: ${types.join(' | ')}`);
-  }
   const events = (g.events ?? [])
     .filter((e) => e.isMajor || kindOf(e.eventType) !== 'other')
     .map((e) => ({
       minute: e.gameTimeDisplay || `${e.gameTime}'`,
       side: e.competitorId === BARCA ? 'barca' : 'opp',
       kind: kindOf(e.eventType),
-      label: e.eventType.subTypeName && e.eventType.id === 1 && e.eventType.subTypeName !== 'שער שדה' ? e.eventType.subTypeName : e.eventType.name,
+      label: e.eventType.subTypeName && e.eventType.id === 1 && e.eventType.subTypeName !== 'שער שדה' ? e.eventType.subTypeName : eventNameHe(e.eventType.name),
       player: nameOf(e.playerId),
       extra: (e.extraPlayers ?? []).map(nameOf).filter(Boolean),
     }));
