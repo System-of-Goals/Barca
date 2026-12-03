@@ -843,10 +843,20 @@ async function build() {
     console.warn(`exchange rate: ${e.message}`);
   }
 
+  // Home page mini table: Barcelona and the closest team (the one above, or the one below when we lead).
+  const leagueMini = (() => {
+    const t = tables.find((x) => x.rows.some((r) => r.barca));
+    if (!t) return undefined;
+    const i = t.rows.findIndex((r) => r.barca);
+    const pick = (r) => r && { position: r.position, team: r.team, crest: r.crest, points: r.points, barca: r.barca };
+    return { competition: t.competition, rows: [pick(t.rows[i]), pick(i === 0 ? t.rows[1] : t.rows[i - 1])].filter(Boolean).sort((a, b) => a.position - b.position) };
+  })();
+
   return {
     isSample: false,
     updatedAt: new Date().toISOString(),
     eurIls,
+    leagueMini,
     crest,
     matches,
     standings,

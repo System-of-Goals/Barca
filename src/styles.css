@@ -608,7 +608,7 @@ body::before {
 .b-mid { text-align: center; }
 .b-mid b { display: block; font-size: 28px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .b-mid span { font-size: 12px; opacity: 0.85; }
-.b-countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; direction: ltr; }
+.b-countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
 .b-countdown div { display: flex; flex-direction: column; align-items: center; padding: 9px 0; border-radius: 16px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.08); }
 .b-countdown b { font-size: 24px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; background: linear-gradient(180deg, #fff 20%, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .b-countdown span { font-size: 10px; opacity: 0.8; }
@@ -776,3 +776,18 @@ body::before {
 .b-gap.down { color: #f87171; }
 .b-board .b-crest, .b-board .crest-ph { width: 38px; height: 38px; flex-shrink: 0; }
 .b-board-score { white-space: nowrap; font-size: 28px; }
+
+/* Home v2 */
+.b-started { margin-top: 14px; text-align: center; padding: 12px; border-radius: 16px; background: rgba(0, 0, 0, 0.25); border: 1px dashed rgba(255, 255, 255, 0.22); font-weight: 800; font-size: 14px; }
+.b-started i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444; margin-inline-end: 6px; animation: pulse 1.2s infinite; }
+.b-unit { font-size: 13px; font-weight: 700; color: #cfd6e6; margin-inline-start: 4px; }
+.b-form-item { gap: 5px; padding: 8px 0; font-weight: 800; }
+.b-form-crest { width: 28px; height: 28px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4)); }
+.b-comp { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+.b-comp-next { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); font-size: 13px; }
+.b-comp-next .b-crest, .b-comp-next .crest-ph { width: 34px; height: 34px; }
+.b-feat { display: block; position: relative; height: 170px; border-radius: 18px; overflow: hidden; margin-top: 10px; background: linear-gradient(135deg, var(--blue), var(--garnet)); }
+.b-feat img { width: 100%; height: 100%; object-fit: cover; }
+.b-feat-cap { position: absolute; inset: auto 0 0 0; padding: 30px 12px 12px; background: linear-gradient(0deg, rgba(0, 0, 0, 0.85), transparent); }
+.b-feat-cap .news-title { font-size: 16px; }
+.b-feat-cap .small { color: rgba(255, 255, 255, 0.75); }
