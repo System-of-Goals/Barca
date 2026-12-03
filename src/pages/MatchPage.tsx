@@ -21,23 +21,6 @@ function useDetail(id?: string) {
 
 const eventIcon: Record<MatchEvent['kind'], string> = { goal: '⚽', yellow: '🟨', red: '🟥', sub: '🔁', other: '•' };
 
-function EventRow({ e }: { e: MatchEvent }) {
-  const extra =
-    e.kind === 'goal' && e.extra[0] ? `בישול: ${e.extra[0]}` : e.kind === 'sub' && e.extra[0] ? `נכנס: ${e.extra[0]}` : '';
-  return (
-    <div className={`event-row ${e.side}`}>
-      <span className="event-min">{e.minute}</span>
-      <span className="event-icon">{eventIcon[e.kind]}</span>
-      <span className="event-text">
-        <b>{e.player ?? e.label}</b>
-        {e.kind === 'goal' && e.label !== 'גול' && <span className="small"> ({e.label})</span>}
-        {extra && <span className="small"> · {extra}</span>}
-        {e.side === 'opp' && <span className="small"> · יריבה</span>}
-      </span>
-    </div>
-  );
-}
-
 // Events as a timeline: Barcelona on the right, the opponent on the left, minutes in the middle.
 const minuteOf = (m: string) => parseInt(m, 10) || 0;
 
