@@ -1,0 +1,42 @@
+# Keeps the site fresh: GitHub's own schedule runs the robot only every 8–12 hours,
+# so this job stays awake and starts the robot every 15 minutes.
+# A job may run up to 6 hours, so after ~5.5 hours it starts a fresh copy of itself.
+# The hourly schedule below only revives the loop if it ever stops; while a loop is
+# running, a new copy waits in line (one at a time) and is replaced by the next one.
+name: Robot every 15 minutes
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7 * * * *'
+
+concurrency:
+  group: robot-loop
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - name: Start the robot every 15 minutes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          end=$((SECONDS + 330 * 60))
+          while [ $SECONDS -lt $end ]; do
+            gh api -X POST "repos/$REPO/actions/workflows/deploy.yml/dispatches" -f ref=main \
+              && echo "$(date -u +%H:%M) robot started" \
+              || echo "$(date -u +%H:%M) could not start the robot"
+            sleep 900
+          done
+      - name: Hand over to a fresh copy of this loop
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: gh api -X POST "repos/$REPO/actions/workflows/robot-loop.yml/dispatches" -f ref=main
