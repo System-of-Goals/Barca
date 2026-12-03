@@ -90,6 +90,8 @@ export interface LineupPlayer {
   side?: number; // 0 = left touchline … 100 = right (facing the attack)
   rating?: number;
   photo?: string;
+  stats?: { name: string; value: string; cat?: number; top?: boolean }[]; // match stats, Hebrew names
+  heatMap?: string; // image URL (365Scores)
 }
 
 export interface Lineup {

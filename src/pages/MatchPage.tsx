@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import type { CompetitionTables, FormGame, Lineup, LineupPlayer, Match, MatchDetail, MatchEvent, MatchPreview, MissingPlayer, SiteData } from '../data/types';
@@ -85,6 +86,104 @@ function marksFrom(events: MatchEvent[], benchNames: Set<string>) {
 const Rating = ({ r }: { r?: number }) =>
   r !== undefined && r > 0 ? <span className={`rating ${r >= 7 ? 'hi' : r < 6 ? 'lo' : ''}`}>{r.toFixed(1)}</span> : null;
 
+// Pop-up card with one player's match stats (opens from the pitch or the substitutions list).
+const KEY_FIELD = ['דקות', 'שערים', 'בישולים', 'בעיטות לשער'];
+const KEY_GK = ['דקות', 'הצלות שוער', 'ספיגת שערים', 'מסירות שהושלמו'];
+const GROUPS: { title: string; match: RegExp }[] = [
+  { title: 'שוער', match: /הצל|ספיג|שוער|יציא|פנדל שנעצר|אגרוף/ },
+  { title: 'מסירות', match: /מסיר|נגיעות|כדורי רוחב|ארוכ/ },
+  { title: 'הגנה', match: /תיקול|חטיפ|הרחק|חסימ|מאבק|השתלט|עבירו|עברו אותו|איבוד/ },
+  { title: 'התקפה', match: /שער|בעיט|בישול|נבדל|דריבל|הזדמנו|מצבים|מסגרת/ },
+];
+const groupOf = (name: string) => GROUPS.find((g) => g.match.test(name))?.title ?? 'נוספים';
+const percentOf = (v: string) => {
+  const m = v.match(/\((\d+)%\)/);
+  return m ? Number(m[1]) : undefined;
+};
+
+function PlayerSheet({ players, index, marks, onMove, onClose }: {
+  players: LineupPlayer[];
+  index: number;
+  marks: Map<string, Marks>;
+  onMove: (i: number) => void;
+  onClose: () => void;
+}) {
+  const p = players[index];
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [onClose]);
+  if (!p) return null;
+  const stats = p.stats ?? [];
+  const isGk = /שוער/.test(p.position ?? '');
+  const keys = (isGk ? KEY_GK : KEY_FIELD).map((n) => stats.find((x) => x.name === n)).filter(Boolean) as NonNullable<LineupPlayer['stats']>;
+  const rest = stats.filter((x) => !keys.includes(x));
+  const order = isGk ? ['שוער', 'מסירות', 'הגנה', 'התקפה', 'נוספים'] : ['התקפה', 'מסירות', 'הגנה', 'שוער', 'נוספים'];
+  const groups = order.map((t) => ({ title: t, items: rest.filter((x) => groupOf(x.name) === t) })).filter((g) => g.items.length);
+  const m = marks.get(p.name);
+  // Rendered on <body>: glass cards (backdrop-filter) would otherwise trap a fixed pop-up inside them.
+  return createPortal(
+    <div className="sheet-backdrop" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-label={p.name} onClick={(e) => e.stopPropagation()}>
+        <button className="sheet-grab" onClick={onClose} aria-label="סגירה" />
+        <div className="sheet-top">
+          <button className="sheet-nav" disabled={index === 0} onClick={() => onMove(index - 1)} aria-label="השחקן הקודם">›</button>
+          <div className="sheet-who">
+            <span className="sheet-photo">{p.photo ? <img src={asset(p.photo)} alt="" /> : <b>{p.number ?? ''}</b>}</span>
+            <div className="sheet-name">{p.name}<Rating r={p.rating} /></div>
+            <div className="small">{[p.number !== undefined ? `#${p.number}` : '', p.position].filter(Boolean).join(' · ')}</div>
+            {m && (m.goals.length > 0 || m.assists > 0) && (
+              <div className="sheet-marks">
+                {m.goals.map((g, i) => <span key={i} className="sub-chip">⚽ {g}</span>)}
+                {m.assists > 0 && <span className="sub-chip">👟 {m.assists > 1 ? `×${m.assists}` : 'בישול'}</span>}
+              </div>
+            )}
+          </div>
+          <button className="sheet-nav" disabled={index === players.length - 1} onClick={() => onMove(index + 1)} aria-label="השחקן הבא">‹</button>
+        </div>
+
+        {stats.length === 0 ? (
+          <div className="soon">עוד אין נתונים לשחקן הזה במשחק</div>
+        ) : (
+          <>
+            {keys.length > 0 && (
+              <div className="sheet-keys">
+                {keys.map((k) => <div key={k.name}><b dir="ltr">{k.value}</b><span>{k.name}</span></div>)}
+              </div>
+            )}
+            {p.heatMap && (
+              <>
+                <div className="b-label" style={{ marginTop: 6 }}><i />מפת חום</div>
+                <img className="sheet-heat" src={p.heatMap} alt="מפת חום" loading="lazy" referrerPolicy="no-referrer" />
+              </>
+            )}
+            {groups.map((g) => (
+              <div key={g.title} className="sheet-group">
+                <div className="b-label"><i />{g.title}</div>
+                {g.items.map((x) => {
+                  const pct = percentOf(x.value);
+                  return (
+                    <div key={x.name} className="sheet-row">
+                      <div className="sheet-row-line"><span>{x.name}</span><b dir="ltr">{x.value}</b></div>
+                      {pct !== undefined && <div className="sheet-bar"><i style={{ width: `${pct}%` }} /></div>}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </>
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 // Vertical pitch (fits a phone): own goal at the bottom, attack upwards.
 function Pitch({ lineup, events }: { lineup: Lineup; events: MatchEvent[] }) {
   const subs = events.filter((e) => e.kind === 'sub');
@@ -102,6 +201,12 @@ function Pitch({ lineup, events }: { lineup: Lineup; events: MatchEvent[] }) {
     .sort((a, b) => parseInt(cameOn.get(a.name)?.minute ?? '99') - parseInt(cameOn.get(b.name)?.minute ?? '99'));
   const unused = bench.filter((p) => !used.includes(p));
   const marks = marksFrom(events, benchNames);
+  const clickable = [...starters, ...used].filter((p) => p.stats?.length);
+  const [open, setOpen] = useState<number>();
+  const openFor = (p: LineupPlayer) => {
+    const i = clickable.indexOf(p);
+    if (i >= 0) setOpen(i);
+  };
   const any = [...marks.values()].some((m) => m.goals.length || m.assists || m.yellow || m.red || m.off);
   return (
     <>
@@ -110,8 +215,9 @@ function Pitch({ lineup, events }: { lineup: Lineup; events: MatchEvent[] }) {
         {starters.map((p) => (
           <div
             key={p.id}
-            className="pitch-player"
+            className={`pitch-player${p.stats?.length ? ' tappable' : ''}`}
             style={{ bottom: `${7 + (p.line! / 100) * 80}%`, left: `${10 + (p.side! / 100) * 80}%` }}
+            onClick={() => openFor(p)}
           >
             <Avatar p={p} marks={marks.get(p.name)} />
             <span className="pitch-name">{p.name}</span>
@@ -130,7 +236,7 @@ function Pitch({ lineup, events }: { lineup: Lineup; events: MatchEvent[] }) {
           {used.map((p) => {
             const c = cameOn.get(p.name);
             return (
-              <div key={p.id} className="sub-row">
+              <div key={p.id} className={`sub-row${p.stats?.length ? ' tappable' : ''}`} onClick={() => openFor(p)}>
                 <Avatar p={p} />
                 <div className="sub-text">
                   <b>{p.name}</b>
@@ -165,6 +271,9 @@ function Pitch({ lineup, events }: { lineup: Lineup; events: MatchEvent[] }) {
             ))}
           </div>
         </div>
+      )}
+      {open !== undefined && (
+        <PlayerSheet players={clickable} index={open} marks={marks} onMove={setOpen} onClose={() => setOpen(undefined)} />
       )}
     </>
   );

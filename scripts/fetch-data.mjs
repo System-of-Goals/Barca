@@ -247,10 +247,14 @@ async function matchDetail(gameId, competition, finished) {
     for (const m of lu.members) {
       const id = m.id ?? m.playerId ?? m.athleteId;
       const p = people.get(id) ?? {};
-      // One-time probe: what 365Scores gives per player in a finished match (for the player pop-up).
-      if (finished && m.status === 1 && !globalThis.probedMember) {
-        globalThis.probedMember = true;
-        console.log(`member probe ${gameId}: keys=${Object.keys(m).join(',')} | stats=${JSON.stringify(m.stats ?? null)?.slice(0, 900)} | other=${JSON.stringify(Object.fromEntries(Object.entries(m).filter(([k]) => /heat|shot|map|position|ranking/i.test(k))))?.slice(0, 300)}`);
+      // Log once which stat groups (categoryId) 365Scores uses, to name them on the site.
+      if (m.stats?.length && !globalThis.loggedStatCats) {
+        const cats = {};
+        for (const x of m.stats) (cats[x.categoryId] ??= []).push(x.name);
+        if (Object.keys(cats).length > 1) {
+          globalThis.loggedStatCats = true;
+          console.log(`player stat groups: ${Object.entries(cats).map(([k, v]) => `${k}=${v.slice(0, 4).join('/')}`).join(' ; ')}`);
+        }
       }
       if (finished && c.id === BARCA && p.athleteId) {
         const minutes = parseInt(m.stats?.find((x) => x.type === 30)?.value ?? '0', 10) || 0;
@@ -276,6 +280,11 @@ async function matchDetail(gameId, competition, finished) {
         side: m.yardFormation?.fieldSide,
         rating: typeof m.ranking === 'number' ? m.ranking : undefined,
         photo: withPhotos && p.athleteId ? await saveImage('Athletes', p.athleteId, p.imageVersion) : undefined,
+        // The player's match stats (Hebrew names from 365Scores) and heat map, for the player pop-up.
+        stats: m.stats?.length
+          ? [...m.stats].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map((x) => ({ name: x.name, value: String(x.value), cat: x.categoryId, ...(x.isTop ? { top: true } : {}) }))
+          : undefined,
+        heatMap: m.heatMap || undefined,
       });
     }
     return { formation: lu.formation, players };
