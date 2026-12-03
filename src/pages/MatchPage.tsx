@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import type { CompetitionTables, FormGame, Lineup, Match, MatchDetail, MatchEvent, MatchPreview, MissingPlayer, SiteData } from '../data/types';
+import type { CompetitionTables, FormGame, Lineup, LineupPlayer, Match, MatchDetail, MatchEvent, MatchPreview, MissingPlayer, SiteData } from '../data/types';
 import { useJson } from '../data/useJson';
 import { asset } from '../data/useSiteData';
 import { formatDate, formatTime, formatWeekday, outcome, outcomeLabel, pad2, splitCountdown } from '../lib/format';
@@ -37,10 +37,34 @@ function EventRow({ e }: { e: MatchEvent }) {
   );
 }
 
+const Avatar = ({ p, small }: { p: LineupPlayer; small?: boolean }) =>
+  p.photo ? (
+    <span className={`pitch-photo${small ? ' sm' : ''}`}>
+      <img src={asset(p.photo)} alt="" loading="lazy" />
+      {p.number !== undefined && <span className="pitch-badge">{p.number}</span>}
+    </span>
+  ) : (
+    <span className={`pitch-num${small ? ' sm' : ''}`}>{p.number ?? ''}</span>
+  );
+
+const Rating = ({ r }: { r?: number }) =>
+  r !== undefined && r > 0 ? <span className={`rating ${r >= 7 ? 'hi' : r < 6 ? 'lo' : ''}`}>{r.toFixed(1)}</span> : null;
+
 // Vertical pitch (fits a phone): own goal at the bottom, attack upwards.
-function Pitch({ lineup }: { lineup: Lineup }) {
+function Pitch({ lineup, subs }: { lineup: Lineup; subs: MatchEvent[] }) {
   const starters = lineup.players.filter((p) => p.starting && p.line !== undefined && p.side !== undefined);
   const bench = lineup.players.filter((p) => !p.starting && (p.number ?? 0) >= 0);
+  // A substitution event names both players; the one sitting on the bench is the one coming on.
+  const benchNames = new Set(bench.map((p) => p.name));
+  const cameOn = new Map<string, { minute: string; replaced?: string }>();
+  for (const e of subs) {
+    const names = [e.player, ...e.extra].filter(Boolean) as string[];
+    const inName = names.find((n) => benchNames.has(n));
+    if (inName) cameOn.set(inName, { minute: e.minute, replaced: names.find((n) => n !== inName) });
+  }
+  const used = bench.filter((p) => cameOn.has(p.name) || (p.rating ?? 0) > 0)
+    .sort((a, b) => parseInt(cameOn.get(a.name)?.minute ?? '99') - parseInt(cameOn.get(b.name)?.minute ?? '99'));
+  const unused = bench.filter((p) => !used.includes(p));
   return (
     <>
       <div className="pitch">
@@ -51,28 +75,41 @@ function Pitch({ lineup }: { lineup: Lineup }) {
             className="pitch-player"
             style={{ bottom: `${7 + (p.line! / 100) * 80}%`, left: `${10 + (p.side! / 100) * 80}%` }}
           >
-            {p.photo ? (
-              <span className="pitch-photo">
-                <img src={asset(p.photo)} alt="" loading="lazy" />
-                {p.number !== undefined && <span className="pitch-badge">{p.number}</span>}
-              </span>
-            ) : (
-              <span className="pitch-num">{p.number ?? ''}</span>
-            )}
+            <Avatar p={p} />
             <span className="pitch-name">{p.name}</span>
-            {p.rating !== undefined && p.rating > 0 && <span className={`rating ${p.rating >= 7 ? 'hi' : p.rating < 6 ? 'lo' : ''}`}>{p.rating.toFixed(1)}</span>}
+            <Rating r={p.rating} />
           </div>
         ))}
       </div>
-      {bench.length > 0 && (
+      {used.length > 0 && (
         <div className="bench">
-          <div className="card-title" style={{ fontSize: 14 }}>ספסל</div>
-          {bench.map((p) => (
-            <span key={p.id} className="bench-player">
-              {p.number ?? ''} {p.name}
-              {p.rating !== undefined && p.rating > 0 && <span className="rating">{p.rating.toFixed(1)}</span>}
-            </span>
-          ))}
+          <div className="b-label"><i />חילופים</div>
+          {used.map((p) => {
+            const c = cameOn.get(p.name);
+            return (
+              <div key={p.id} className="sub-row">
+                <Avatar p={p} />
+                <div className="sub-text">
+                  <b>{p.name}</b>
+                  {c && <div className="small"><span className="sub-in">⬆</span> {c.minute}{c.replaced ? ` · במקום ${c.replaced}` : ''}</div>}
+                </div>
+                <Rating r={p.rating} />
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {unused.length > 0 && (
+        <div className="bench">
+          <div className="b-label"><i />{used.length ? 'לא שותפו' : 'ספסל'} · {unused.length}</div>
+          <div className="bench-grid">
+            {unused.map((p) => (
+              <div key={p.id} className="bench-p">
+                <Avatar p={p} small />
+                <span>{p.name}</span>
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </>
@@ -330,7 +367,7 @@ export function MatchPage({ data }: { data: SiteData }) {
                 <button className={team === 'opp' ? 'chip active' : 'chip'} onClick={() => setTeam('opp')}>{match.opponent.name}</button>
                 {lineup?.formation && <span className="small" style={{ marginInlineStart: 'auto', alignSelf: 'center' }}>מערך <bdi dir="ltr">{lineup.formation}</bdi></span>}
               </div>
-              {lineup ? <Pitch lineup={lineup} /> : <div className="soon">ההרכבים עוד לא פורסמו</div>}
+              {lineup ? <Pitch lineup={lineup} subs={(detail?.events ?? []).filter((e) => e.kind === 'sub' && e.side === team)} /> : <div className="soon">ההרכבים עוד לא פורסמו</div>}
             </section>
           )}
 
