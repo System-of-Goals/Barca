@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, Crown, Target, Newspaper, Trophy, User } from 'lucide-react';
+import { User } from 'lucide-react';
 import type { Leader, Match, SiteData } from '../data/types';
 import { asset } from '../data/useSiteData';
 import { todayInHistory } from '../data/history';
@@ -28,43 +28,46 @@ function useNow(intervalMs: number) {
 
 const byKickoff = (a: Match, b: Match) => new Date(a.kickoff).getTime() - new Date(b.kickoff).getTime();
 
-function NextMatch({ match }: { match: Match }) {
+const Crest = ({ src, fallback }: { src?: string; fallback?: string }) =>
+  src || fallback ? <img className="b-crest" src={asset(src) ?? fallback} alt="" /> : <span className="b-crest crest-ph" />;
+
+function NextMatch({ match, crest }: { match: Match; crest?: string }) {
   const now = useNow(1000);
-  const { days, hours, minutes } = splitCountdown(new Date(match.kickoff).getTime() - now);
+  const { days, hours, minutes, seconds } = splitCountdown(new Date(match.kickoff).getTime() - now);
   const live = match.status === 'live';
+  const ours = `${import.meta.env.BASE_URL}icons/crest.svg`;
   return (
-    <Link to={`/matches/${match.id}`} className="hero card-link">
-      <div className="hero-label">
+    <Link to={`/matches/${match.id}`} className="b-next card-link">
+      <div className="b-label">
         {live ? (
           <span className="live-badge"><span className="live-dot" /> עכשיו {match.minute ? `${match.minute}׳` : ''}</span>
         ) : (
-          <>המשחק הקרוב · {match.competition} · {match.round}</>
+          <><i />המשחק הקרוב · {match.competition}{match.round ? ` · ${match.round}` : ''}</>
         )}
       </div>
-      <div className="hero-teams">
-        ברצלונה נגד {match.opponent.name}
-        {match.opponent.crest && <img className="hero-crest" src={asset(match.opponent.crest)} alt="" />}
-      </div>
-      <div className="hero-meta">
-        {formatWeekday(match.kickoff)} {formatDate(match.kickoff)} · {formatTime(match.kickoff)} · {match.venue}
-      </div>
-      {live ? (
-        <div className="score-row" style={{ marginTop: 12 }}>
-          <span className="score-team">ברצלונה</span>
-          <span className="score">
-            <span>{match.barcaGoals ?? 0}</span>
-            <span className="score-dash">–</span>
-            <span>{match.opponentGoals ?? 0}</span>
-          </span>
-          <span className="score-team opp">{match.opponent.name}</span>
+      <div className="b-vs">
+        <div className="b-team"><Crest src={crest} fallback={ours} /><span>ברצלונה</span></div>
+        <div className="b-mid">
+          {live ? (
+            <b dir="ltr">{match.opponentGoals ?? 0}–{match.barcaGoals ?? 0}</b>
+          ) : (
+            <>
+              <b>{formatTime(match.kickoff)}</b>
+              <span>{formatWeekday(match.kickoff)} {formatDate(match.kickoff)}</span>
+            </>
+          )}
         </div>
-      ) : (
-        <div className="countdown" aria-label="ספירה לאחור">
-          <div className="cd-unit"><div className="cd-num">{pad2(days)}</div><div className="cd-label">ימים</div></div>
-          <div className="cd-unit"><div className="cd-num">{pad2(hours)}</div><div className="cd-label">שעות</div></div>
-          <div className="cd-unit"><div className="cd-num">{pad2(minutes)}</div><div className="cd-label">דקות</div></div>
+        <div className="b-team"><Crest src={match.opponent.crest} /><span>{match.opponent.name}</span></div>
+      </div>
+      {!live && (
+        <div className="b-countdown" aria-label="ספירה לאחור">
+          <div><b>{pad2(days)}</b><span>ימים</span></div>
+          <div><b>{pad2(hours)}</b><span>שעות</span></div>
+          <div><b>{pad2(minutes)}</b><span>דקות</span></div>
+          <div><b>{pad2(seconds)}</b><span>שניות</span></div>
         </div>
       )}
+      {match.venue && <div className="b-foot">{match.venue}</div>}
     </Link>
   );
 }
@@ -72,47 +75,33 @@ function NextMatch({ match }: { match: Match }) {
 function LastMatch({ match, crest }: { match: Match; crest?: string }) {
   const o = outcome(match);
   return (
-    <Link to={`/matches/${match.id}`} className="card card-link">
-      <h2 className="card-title">המשחק האחרון</h2>
-      {/* Barcelona on the right (first in RTL), each score next to its team */}
-      <div className="vs last-vs">
-        <div className="vs-team">
-          <img src={asset(crest) ?? `${import.meta.env.BASE_URL}icons/crest.svg`} alt="" />
-          <span>ברצלונה</span>
-        </div>
-        <div className="vs-score">
-          <span>{match.barcaGoals}</span>
-          <span className="score-dash">–</span>
-          <span>{match.opponentGoals}</span>
-        </div>
-        <div className="vs-team">
-          {match.opponent.crest ? <img src={asset(match.opponent.crest)} alt="" /> : <span className="crest-ph" />}
-          <span>{match.opponent.name}</span>
-        </div>
+    <Link to={`/matches/${match.id}`} className="g card-link">
+      <div className="b-label"><i />המשחק האחרון</div>
+      {/* Barcelona's goals on the right, next to Barcelona */}
+      <div className="b-score" dir="ltr">{match.opponentGoals}–{match.barcaGoals}</div>
+      <div className="b-mini">
+        <Crest src={crest} fallback={`${import.meta.env.BASE_URL}icons/crest.svg`} />
+        <span className="small">נגד</span>
+        <Crest src={match.opponent.crest} />
       </div>
-      <div className="small last-meta">
-        {o && <span className={`badge ${o}`}>{outcomeLabel[o]}</span>}
-        {match.competition} · {formatDate(match.kickoff)}
-      </div>
+      {o && <span className={`b-chip ${o}`}>{outcomeLabel[o]} · {formatDate(match.kickoff)}</span>}
     </Link>
   );
 }
 
 const ringLetter = { win: 'נ', draw: 'ת', loss: 'ה' } as const;
 
-function LastFive({ matches }: { matches: Match[] }) {
+function Form({ matches }: { matches: Match[] }) {
   return (
-    <section className="card">
-      <h2 className="card-title">5 המשחקים האחרונים</h2>
-      <div className="form-list">
-        {matches.map((m) => {
+    <section className="g full">
+      <div className="b-label"><i />כושר · {matches.length} המשחקים האחרונים</div>
+      <div className="b-form">
+        {[...matches].reverse().map((m) => {
           const o = outcome(m)!;
           return (
-            <Link key={m.id} to={`/matches/${m.id}`} className="form-item">
-              <span className={`ring ${o}`} aria-label={outcomeLabel[o]}>{ringLetter[o]}</span>
-              <span className="form-score">{m.barcaGoals}–{m.opponentGoals}</span>
-              <span className="form-opp">{m.opponent.name} <span className="small">({m.home ? 'ב' : 'ח'})</span></span>
-              <span className="small">{formatDate(m.kickoff)}</span>
+            <Link key={m.id} to={`/matches/${m.id}`} className={`b-form-item ${o}`}>
+              <b>{ringLetter[o]}</b>
+              <span dir="ltr">{m.opponentGoals}–{m.barcaGoals}</span>
             </Link>
           );
         })}
@@ -121,16 +110,17 @@ function LastFive({ matches }: { matches: Match[] }) {
   );
 }
 
-function LeaderCard({ leader, title, unit, icon }: { leader: Leader; title: string; unit: string; icon: React.ReactNode }) {
+function LeaderCard({ leader, title }: { leader: Leader; title: string }) {
   const photo = asset(leader.photo);
   return (
-    <Link to={`/players/${leader.playerId}`} className="leader card-link">
-      <div className="leader-photo">{photo ? <img src={photo} alt={leader.name} /> : <User size={40} />}</div>
-      <div style={{ position: 'relative' }}>
-        <div className="leader-title">{icon} {title}</div>
-        <div className="leader-name">{leader.name}</div>
-        <div className="leader-value"><b>{leader.value}</b> {unit}</div>
-        {leader.competition && <div className="small" style={{ color: '#fff', opacity: 0.8 }}>{leader.competition}</div>}
+    <Link to={`/players/${leader.playerId}`} className="g card-link">
+      <div className="b-label"><i />{title}</div>
+      <div className="b-lead">
+        <div>
+          <div className="b-num">{leader.value}</div>
+          <div className="small">{leader.name}</div>
+        </div>
+        <span className="b-avatar">{photo ? <img src={photo} alt={leader.name} /> : <User size={26} />}</span>
       </div>
     </Link>
   );
@@ -147,46 +137,50 @@ export function Home({ data }: { data: SiteData }) {
     <>
       <Header updatedAt={data.updatedAt} crest={data.crest} />
       {data.isSample && <div className="sample-banner">⚠️ נתוני דוגמה – הנתונים האמיתיים יחוברו בהמשך</div>}
-      <main className="page" style={{ marginTop: 12 }}>
-        {next && <NextMatch match={next} />}
+      <main className="page">
+        <div className="bento">
+        {next && <NextMatch match={next} crest={data.crest} />}
         {last && <LastMatch match={last} crest={data.crest} />}
-        {played.length > 0 && <LastFive matches={played.slice(0, 5)} />}
-
-        {data.standings.length > 0 && (
-        <section className="card">
-          <h2 className="card-title"><Trophy size={18} /> המקום שלנו</h2>
-          {data.standings.map((s) => (
-            <div key={s.competition} className="stand-row">
-              <span className="stand-comp">{s.competition}</span>
-              <span>מקום <span className="gold">{s.position}</span></span>
-              <span>· <span className="gold">{s.points}</span> נק׳</span>
-            </div>
-          ))}
-          {data.standings[0]?.note && <div className="small">{data.standings[0].note}</div>}
-          <Link to="/tables" className="more">לטבלאות ›</Link>
-        </section>
+        {data.standings[0] && (
+          <Link to="/tables" className="g card-link">
+            <div className="b-label"><i />{data.standings[0].competition}</div>
+            <div className="b-num gold">{data.standings[0].position}</div>
+            <div className="small">מקום · {data.standings[0].points} נק׳</div>
+            {data.standings[0].note && <div className="small" style={{ marginTop: 4 }}>{data.standings[0].note}</div>}
+          </Link>
         )}
+        {data.topScorer && <LeaderCard leader={data.topScorer} title="מלך השערים" />}
+        {data.topAssister && <LeaderCard leader={data.topAssister} title="מלך הבישולים" />}
+        {played.length > 0 && <Form matches={played.slice(0, 5)} />}
 
-        {(data.topScorer || data.topAssister) && (
-          <div className="leaders">
-            {data.topScorer && <LeaderCard leader={data.topScorer} title="מלך השערים" unit="שערים" icon={<Crown size={14} />} />}
-            {data.topAssister && <LeaderCard leader={data.topAssister} title="מלך הבישולים" unit="בישולים" icon={<Target size={14} />} />}
-          </div>
+        {data.standings.length > 1 && (
+          <section className="g full">
+            <div className="b-label"><i />המקום שלנו</div>
+            {data.standings.map((s) => (
+              <div key={s.competition} className="b-stand">
+                <span>{s.competition}</span>
+                <span className="small">{s.played ? `${s.played} מש׳ · ` : ''}{s.points} נק׳</span>
+                <b className="gold">{s.position}</b>
+              </div>
+            ))}
+            <Link to="/tables" className="more">לטבלאות ›</Link>
+          </section>
         )}
 
         {(() => {
           const h = todayInHistory();
           return h ? (
-            <Link to="/history" className="card card-link">
-              <h2 className="card-title"><CalendarDays size={18} /> {h.today ? 'היום בהיסטוריה' : 'בקרוב בהיסטוריה'}</h2>
-              <div><span className="gold">{h.date}/{h.year}</span> · {h.text}</div>
+            <Link to="/history" className="g full card-link">
+              <div className="b-label"><i />{h.today ? 'היום בהיסטוריה' : 'בקרוב בהיסטוריה'}</div>
+              <div className="b-hist"><b>{h.year}</b><span>{h.text}</span></div>
+              <div className="small">{h.date}/{h.year}</div>
             </Link>
           ) : null;
         })()}
 
         {homeNews.length > 0 && (
-        <section className="card">
-          <h2 className="card-title"><Newspaper size={18} /> חדשות אחרונות</h2>
+        <section className="g full">
+          <div className="b-label"><i />חדשות אחרונות</div>
           {homeNews.map((n) => (
             <Link key={n.id} to={`/news/${n.id}`} className="news-item">
               <div className="news-thumb">{n.image && <img src={n.image} alt="" loading="lazy" referrerPolicy="no-referrer" />}</div>
@@ -199,6 +193,7 @@ export function Home({ data }: { data: SiteData }) {
           <Link to="/news" className="more">לכל החדשות ›</Link>
         </section>
         )}
+        </div>
 
         <div className="footer-note">אתר מעריצים אישי ולא רשמי · אין קשר ל-FC Barcelona<br />גרסה: {__BUILT_AT__}</div>
       </main>
