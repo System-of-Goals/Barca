@@ -999,3 +999,7 @@ button.cal-day { cursor: pointer; color: #fff; font-weight: 800; }
 .cal-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; font-size: 11px; color: #cfd6e6; margin: 10px 0 4px; }
 .cal-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 4px; vertical-align: middle; }
 .cal .mr { margin-top: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255, 255, 255, 0.05); }
+
+.mn-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.mn-text { flex: 1; min-width: 0; }
+.mn-text b { font-size: 15px; }

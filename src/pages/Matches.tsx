@@ -64,7 +64,6 @@ function Calendar({ matches, initialMonth }: { matches: Match[]; initialMonth: s
 }
 
 export function Matches({ data }: { data: SiteData }) {
-  const [tab, setTab] = useState<'results' | 'fixtures'>('results');
   const [comp, setComp] = useState<string>('הכול');
 
   // All friendly tournaments (Gamper trophy, club friendlies…) share one chip.
@@ -73,7 +72,6 @@ export function Matches({ data }: { data: SiteData }) {
   const inComp = data.matches.filter((m) => comp === 'הכול' || group(m.competition) === comp);
   const results = inComp.filter((m) => m.status !== 'scheduled').sort((a, b) => b.kickoff.localeCompare(a.kickoff));
   const fixtures = inComp.filter((m) => m.status === 'scheduled').sort((a, b) => a.kickoff.localeCompare(b.kickoff));
-  const list = tab === 'results' ? results : fixtures;
 
   const finished = results.filter((m) => m.status === 'finished');
   const count = (o: string) => finished.filter((m) => outcome(m) === o).length;
@@ -82,16 +80,15 @@ export function Matches({ data }: { data: SiteData }) {
   const pct = (n: number) => (finished.length ? Math.round((n / finished.length) * 100) : 0);
 
 
-  const calMonth = list[0] ? monthKey(list[0].kickoff) : monthKey(new Date().toISOString());
+  const thisMonth = monthKey(new Date().toISOString());
+  const months = [...new Set(inComp.map((m) => monthKey(m.kickoff)))].sort();
+  const calMonth = months.includes(thisMonth) ? thisMonth : months.find((k) => k > thisMonth) ?? months.at(-1) ?? thisMonth;
+  const next = fixtures[0];
 
   return (
     <main className="page">
       <h1 className="page-title">משחקים</h1>
 
-      <div className="tabs">
-        <button className={tab === 'results' ? 'active' : ''} onClick={() => setTab('results')}>תוצאות</button>
-        <button className={tab === 'fixtures' ? 'active' : ''} onClick={() => setTab('fixtures')}>לוח משחקים</button>
-      </div>
 
       <div className="chips">
           {competitions.map((c) => (
@@ -99,7 +96,7 @@ export function Matches({ data }: { data: SiteData }) {
           ))}
       </div>
 
-      {tab === 'results' && finished.length > 0 && (
+      {finished.length > 0 && (
         <section className="card ms">
           <div className="ms-tiles">
             <div><b>{finished.length}</b><span>משחקים</span></div>
@@ -119,9 +116,23 @@ export function Matches({ data }: { data: SiteData }) {
         </section>
       )}
 
-      {list.length === 0 && <div className="card soon">אין משחקים להצגה</div>}
+      {inComp.length === 0 && <div className="card soon">אין משחקים להצגה</div>}
 
-      {list.length > 0 && <Calendar matches={inComp} initialMonth={calMonth} />}
+      {next && (
+        <Link to={`/matches/${next.id}`} className="card card-link mn">
+          <div className="b-label"><i />המשחק הבא</div>
+          <div className="mn-row">
+            {next.opponent.crest ? <img className="mr-crest" src={asset(next.opponent.crest)} alt="" /> : <span className="mr-crest crest-ph" />}
+            <div className="mn-text">
+              <b>{next.opponent.name}</b> <span className="small">{next.home ? 'בית' : 'חוץ'}</span>
+              <div className="small">{next.competition} · {formatDate(next.kickoff)}</div>
+            </div>
+            <span className="mr-score time">{formatTime(next.kickoff)}</span>
+          </div>
+        </Link>
+      )}
+
+      {inComp.length > 0 && <Calendar matches={inComp} initialMonth={calMonth} />}
 
     </main>
   );
