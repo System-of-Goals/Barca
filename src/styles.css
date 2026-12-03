@@ -1094,3 +1094,50 @@ button.cal-day { cursor: pointer; color: #fff; font-weight: 800; }
 .coach-title-n { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-weight: 900; background: rgba(245, 197, 24, 0.14); color: var(--gold); flex-shrink: 0; }
 .coach-form { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; }
 .coach-form b { font-size: 30px; font-weight: 900; }
+
+/* Founding chapter */
+.fd-lead { font-size: 14px; color: #cfd6e6; line-height: 1.55; margin: 0 2px; }
+.fd-id { background: linear-gradient(145deg, rgba(30, 111, 217, 0.5), rgba(60, 30, 120, 0.3) 50%, rgba(194, 24, 91, 0.5)); border-color: rgba(255, 255, 255, 0.14); }
+.fd-id-top { display: flex; align-items: center; gap: 12px; }
+.fd-id-top img { width: 52px; height: 52px; }
+.fd-id-top b { display: block; font-size: 19px; font-weight: 900; text-align: right; }
+.fd-id-top span { font-size: 12px; color: #cfd6e6; }
+.fd-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.fd-tiles div { display: flex; flex-direction: column; align-items: center; padding: 8px 2px; border-radius: 14px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.1); text-align: center; }
+.fd-tiles b { font-size: 15px; font-weight: 900; }
+.fd-tiles span { font-size: 10px; color: #cfd6e6; }
+.fd-tiles.three b { font-size: 22px; }
+.fd-date { display: inline-block; font-size: 11px; font-weight: 900; padding: 2px 9px; border-radius: 999px; background: rgba(245, 197, 24, 0.15); color: var(--gold); border: 1px solid rgba(245, 197, 24, 0.4); margin-bottom: 8px; }
+.fd-p { font-size: 14px; line-height: 1.65; margin: 8px 0 0; color: #e7eaf2; }
+.fd-who { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.fd-who b { font-size: 18px; font-weight: 900; }
+.fd-av { width: 76px; height: 76px; border-radius: 50%; overflow: hidden; flex-shrink: 0; display: grid; place-items: center; font-size: 26px; background: linear-gradient(135deg, var(--blue), var(--garnet)); border: 3px solid rgba(245, 197, 24, 0.85); }
+.fd-av img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.fd-pr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.fd-pr span { font-size: 12px; padding: 7px 9px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); }
+.fd-founders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.fd-founders span { display: flex; flex-direction: column; align-items: center; font-size: 11px; font-weight: 800; text-align: center; padding: 7px 2px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); }
+.fd-founders small { font-size: 10px; color: var(--muted); font-weight: 600; }
+.fd-founders .gold-border { border-color: rgba(245, 197, 24, 0.55); color: var(--gold); }
+.fd-score { display: flex; align-items: center; justify-content: space-between; margin: 12px 6px; }
+.fd-score div { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; width: 96px; text-align: center; }
+.fd-score img, .fd-opp { width: 44px; height: 44px; }
+.fd-opp { border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 22px; }
+.fd-score b { font-size: 34px; font-weight: 900; }
+.fd-facts { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: #cfd6e6; }
+.fd-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.fd-three div { display: flex; flex-direction: column; gap: 3px; padding: 9px 6px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); font-size: 11px; text-align: center; color: #cfd6e6; }
+.fd-three b { font-size: 12px; color: #fff; }
+.fd-three .best { border-color: rgba(74, 222, 128, 0.4); background: rgba(34, 197, 94, 0.08); }
+.fd-three em { font-style: normal; font-size: 10px; color: #4ade80; font-weight: 900; }
+.fd-crests { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.fd-crests div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 4px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); text-align: center; }
+.fd-crests span { font-size: 16px; font-weight: 900; color: var(--gold); }
+.fd-crests b { font-size: 12px; }
+.fd-crests small { font-size: 10px; color: var(--muted); line-height: 1.3; }
+.fd-crest-parts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.fd-crest-parts span { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); }
+.fd-bars { display: flex; align-items: flex-end; gap: 8px; height: 140px; margin-top: 12px; }
+.fd-bars div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; font-size: 10px; color: var(--muted); }
+.fd-bars i { width: 100%; border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, var(--gold), var(--garnet)); }
+.fd-bars b { font-size: 11px; color: #fff; }

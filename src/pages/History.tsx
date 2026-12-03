@@ -6,7 +6,6 @@ import {
   chapters,
   clasico,
   coaches,
-  founding,
   greatSeasons,
   legends,
   masia,
@@ -17,6 +16,7 @@ import {
   titlesAsOf,
   todayInHistory,
 } from '../data/history';
+import { colourTheories, founders, foundingLead, gamper, idTiles, membersGrowth } from '../data/founding';
 import { legendStories, legendStoriesSource } from '../data/legendStories';
 import { legendHonours, legendHonoursNote } from '../data/legendHonours';
 
@@ -124,10 +124,121 @@ export function LegendPage() {
   );
 }
 
+function Founding() {
+  const photos = useJson<Record<string, { photo: string; credit: string }>>('legends.json');
+  const gamperPhoto = photos?.[20];
+  const crest = `${import.meta.env.BASE_URL}icons/crest.svg`;
+  const max = Math.max(...membersGrowth.map((m) => m.value));
+  return (
+    <>
+      <div className="fd-lead">{foundingLead}</div>
+
+      <section className="card fd-id">
+        <div className="fd-id-top">
+          <img src={crest} alt="" />
+          <div><b dir="ltr">Futbol Club Barcelona</b><span>נוסד ב-29 בנובמבר 1899 · ברצלונה, קטלוניה</span></div>
+        </div>
+        <div className="fd-tiles">{idTiles.map((t) => <div key={t.label}><b>{t.value}</b><span>{t.label}</span></div>)}</div>
+      </section>
+
+      <section className="card">
+        <div className="b-label"><i />האיש שהקים את ברצלונה</div>
+        <div className="fd-who">
+          <span className="fd-av">{gamperPhoto ? <img src={asset(gamperPhoto.photo)} alt="ז׳ואן גאמפר" /> : '👤'}</span>
+          <div><b>ז׳ואן גאמפר</b><div className="small">{gamper.dates}</div><div className="small">{gamper.role}</div></div>
+        </div>
+        <p className="fd-p">{gamper.text}</p>
+        <div className="fd-pr">{gamper.principles.map((x) => <span key={x}>{x}</span>)}</div>
+        <p className="fd-p">{gamper.end}</p>
+      </section>
+
+      <section className="card">
+        <span className="fd-date">22 באוקטובר 1899</span>
+        <div className="b-label"><i />המודעה ששינתה את ההיסטוריה</div>
+        <p className="fd-p">גאמפר, בסיוע ואלטר וילד, פרסם מודעה קטנה במגזין <bdi dir="ltr">Los Deportes</bdi>: הוא מחפש חובבי כדורגל כדי לארגן משחקים ולהקים קבוצה. קצת יותר מחודש אחר כך – המועדון קם.</p>
+      </section>
+
+      <section className="card">
+        <span className="fd-date">29 בנובמבר 1899 · 21:00</span>
+        <div className="b-label"><i />יום ההקמה</div>
+        <p className="fd-p">12 איש התכנסו במכון הספורט Solé והחליטו להקים את <b dir="ltr">Foot-Ball Club Barcelona</b>. הנשיא הראשון: ואלטר וילד – לבקשת גאמפר עצמו. כבר מהיום הראשון, מועדון בינלאומי:</p>
+        <div className="fd-founders">
+          {founders.map((f) => <span key={f.name} className={f.founder ? 'gold-border' : ''}>{f.name}<small>{f.from}</small></span>)}
+        </div>
+      </section>
+
+      <section className="card">
+        <span className="fd-date">8 בדצמבר 1899</span>
+        <div className="b-label"><i />המשחק הראשון · ולודרום בונאנובה</div>
+        <div className="fd-score">
+          <div><img src={crest} alt="" />ברצלונה</div>
+          <b dir="ltr">1–0</b>
+          <div><span className="fd-opp">🏴</span>הקהילה האנגלית</div>
+        </div>
+        <div className="fd-facts">
+          <span>👕 כנראה בחולצות לבנות – הצבעים עוד לא נקבעו</span>
+          <span>🔢 שיחקו עם 9 או 10 שחקנים בלבד</span>
+          <span>🤝 אחרי המשחק הצטרפו שחקנים אנגלים למועדון</span>
+        </div>
+      </section>
+
+      <section className="card">
+        <span className="fd-date">13 בדצמבר 1899</span>
+        <div className="b-label"><i />כחול ובורדו · <bdi dir="ltr">Blaugrana</bdi></div>
+        <p className="fd-p">בפגישה השנייה נבחרו הצבעים (המכנסיים היו לבנים). מאיפה הם הגיעו? אין הוכחה חד-משמעית – שלוש תאוריות:</p>
+        <div className="fd-three">
+          {colourTheories.map((t) => <div key={t.title} className={t.best ? 'best' : ''}><b>{t.title}</b>{t.text}{t.best && <em>הכי סבירה</em>}</div>)}
+        </div>
+      </section>
+
+      <section className="card">
+        <div className="b-label"><i />הסמל</div>
+        <div className="fd-crests">
+          <div><span>1899</span><b>סמל העיר</b><small>בהתחלה השתמשו בסמל של ברצלונה העיר</small></div>
+          <div><span>1910</span><b>סמל עצמאי</b><small>נבחר בתחרות – הבסיס לסמל של היום</small></div>
+          <div><span>2002</span><b>העיצוב היום</b><small>עיצוב מחודש ומודרני</small></div>
+        </div>
+        <div className="fd-crest-parts">
+          <span>✚ צלב סנט ג׳ורג׳</span><span>🟥🟨 דגל קטלוניה</span><span>FCB</span><span>⚽ כדור וכחול-בורדו</span>
+        </div>
+      </section>
+
+      <section className="card">
+        <span className="fd-date">23 במרץ 1902</span>
+        <div className="b-label"><i />התואר הראשון · <bdi dir="ltr">Copa Macaya</bdi></div>
+        <div className="fd-tiles three">
+          <div><b>8</b><span>ניצחונות</span></div>
+          <div><b dir="ltr">60:2</b><span>שערים</span></div>
+          <div><b dir="ltr">15–0</b><span>על קטאלה</span></div>
+        </div>
+        <p className="fd-p">גאמפר עצמו כבש שלושער במשחק המכריע.</p>
+      </section>
+
+      <section className="card">
+        <span className="fd-date">2 בדצמבר 1908</span>
+        <div className="b-label"><i />ברצלונה כמעט נעלמת</div>
+        <p className="fd-p">חובות, אין מגרש קבוע, אין הצלחות – נשארו 38 חברים בלבד. גאמפר נכנס לנשיאות, פנה אישית לכל מי שעזב, והציל את המועדון. ב-1909 נחנך המגרש הקבוע הראשון.</p>
+        <div className="fd-bars">
+          {membersGrowth.map((m) => (
+            <div key={m.year}><b>{m.label}</b><i style={{ height: `${Math.max(3, (m.value / max) * 100)}%` }} /><span>{m.year}</span></div>
+          ))}
+        </div>
+        <div className="small" style={{ textAlign: 'center', marginTop: 6 }}>חברי המועדון לאורך השנים</div>
+      </section>
+
+      <section className="card">
+        <div className="b-label"><i />למה האוהדים נקראים <bdi dir="ltr">Culés</bdi>?</div>
+        <p className="fd-p">במגרש אינדוסטריה (1909–1922) לא היה מספיק מקום, ואוהדים ישבו על החומה החיצונית. מי שעבר ברחוב ראה שורה של… ישבנים. בקטלאנית <bdi dir="ltr">Cul</bdi> = ישבן – ומכאן <bdi dir="ltr">Culés</bdi>, היום כינוי של גאווה.</p>
+      </section>
+      <div className="small" style={{ textAlign: 'center' }}>מבוסס על ההיסטוריה הרשמית של FC Barcelona. מקור הצבעים ומספר השחקנים במשחק הראשון שנויים במחלוקת.</div>
+    </>
+  );
+}
+
 function ChapterBody({ id }: { id: string }) {
   switch (id) {
     case 'founding':
-      return <Paragraphs items={founding} />;
+      return <Founding />;
     case 'timeline':
       return (
         <section className="card">

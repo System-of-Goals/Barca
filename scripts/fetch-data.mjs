@@ -577,6 +577,7 @@ const LEGENDS = [
   'Carles Rexach', 'Diego Maradona', 'Ronald Koeman', 'Michael Laudrup', 'Hristo Stoichkov',
   'Rivaldo', 'Ronaldinho', "Samuel Eto'o", 'Carles Puyol', 'Xavi',
   'Andrés Iniesta', 'Lionel Messi', 'Gerard Piqué', 'Sergio Busquets', 'Luis Suárez',
+  'Joan Gamper', // index 20: the founder, for the founding chapter
 ];
 const LIVE_IMG = 'https://system-of-goals.github.io/Barca/';
 
