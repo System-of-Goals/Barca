@@ -755,19 +755,6 @@ async function build() {
   const start = seasonStart();
   const games = [...(results.games ?? []), ...(fixtures.games ?? [])].filter((g) => new Date(g.startTime) >= start);
   const unique = [...new Map(games.map((g) => [g.id, g])).values()];
-  // Probe: which competitions and upcoming games 365Scores lists for Barcelona (looking for the Copa del Rey).
-  console.log(`season competitions: ${[...new Set(unique.map((g) => `${g.competitionId}:${splitCompetition(g.competitionDisplayName)[0]}`))].join(' | ')}`);
-  console.log(`upcoming: ${(fixtures.games ?? []).slice(0, 8).map((g) => `${g.startTime.slice(0, 10)} ${splitCompetition(g.competitionDisplayName)[0]}`).join(' | ')}`);
-  for (const cid of [13, 14, 573]) {
-    try {
-      const c = await api(`games/fixtures/?competitions=${cid}`);
-      const name = c.competitions?.[0]?.name;
-      const ours = (c.games ?? []).filter((g) => g.homeCompetitor?.id === BARCA || g.awayCompetitor?.id === BARCA);
-      console.log(`competition ${cid}: ${name ?? '-'} · ${c.games?.length ?? 0} fixtures · barca ${ours.length}${ours[0] ? ` (${ours[0].startTime.slice(0, 10)})` : ''}`);
-    } catch (e) {
-      console.log(`competition ${cid}: ${e.message}`);
-    }
-  }
   const matches = [];
   for (const g of unique) matches.push(await toMatch(g));
   if (!matches.length) throw new Error('no matches this season');
