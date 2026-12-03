@@ -791,3 +791,28 @@ body::before {
 .b-feat-cap { position: absolute; inset: auto 0 0 0; padding: 30px 12px 12px; background: linear-gradient(0deg, rgba(0, 0, 0, 0.85), transparent); }
 .b-feat-cap .news-title { font-size: 16px; }
 .b-feat-cap .small { color: rgba(255, 255, 255, 0.75); }
+
+/* Header banner (home) */
+.top {
+  position: relative; overflow: hidden; display: block; height: 168px; margin: 14px 14px 12px; padding: 18px;
+  border-radius: 26px; border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(145deg, rgba(30, 111, 217, 0.38), rgba(60, 30, 120, 0.25) 50%, rgba(194, 24, 91, 0.34));
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+}
+.top-watermark { position: absolute; left: -36px; top: -26px; width: 200px; opacity: 0.1; pointer-events: none; }
+.top-text { position: relative; text-align: right; }
+.top-date { font-size: 12px; font-weight: 700; color: #cfd6e6; }
+.top-title {
+  margin: 4px 0 0; font-size: 44px; font-weight: 900; letter-spacing: -1px; line-height: 1.05; display: inline-block;
+  background: linear-gradient(90deg, #fff 0%, #9cc3ff 35%, #ff7eb3 70%, var(--gold) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
+}
+.top-motto { font-size: 13px; font-weight: 800; color: #cfd6e6; margin-top: 4px; letter-spacing: 0.5px; }
+.top-line { width: 96px; height: 4px; border-radius: 4px; margin-top: 10px; background: linear-gradient(90deg, var(--blue), var(--garnet), var(--gold)); box-shadow: 0 0 14px rgba(194, 24, 91, 0.7); }
+.top-crest { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); width: 72px; height: 72px; object-fit: contain; filter: drop-shadow(0 0 20px rgba(245, 197, 24, 0.45)); }
+.top-updated { position: absolute; left: 14px; bottom: 12px; margin: 0; background: rgba(0, 0, 0, 0.25); border-color: rgba(255, 255, 255, 0.1); color: #cfd6e6; }
+/* Never wider than the screen, even on narrow phones */
+.bento { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.b-team { width: auto; flex: 1; min-width: 0; }
+.b-team span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.b-mid { flex-shrink: 0; padding: 0 4px; }
