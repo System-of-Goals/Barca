@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
@@ -35,6 +35,72 @@ function EventRow({ e }: { e: MatchEvent }) {
         {e.side === 'opp' && <span className="small"> · יריבה</span>}
       </span>
     </div>
+  );
+}
+
+// Events as a timeline: Barcelona on the right, the opponent on the left, minutes in the middle.
+const minuteOf = (m: string) => parseInt(m, 10) || 0;
+
+function EventsTimeline({ events, lineups, opponent }: { events: MatchEvent[]; lineups: MatchDetail['lineups']; opponent: string }) {
+  const people = (side: 'barca' | 'opp') => lineups[side]?.players ?? [];
+  const find = (side: 'barca' | 'opp', name?: string) => (name ? people(side).find((p) => p.name === name) : undefined);
+  const isBench = (side: 'barca' | 'opp', name: string) => people(side).some((p) => p.name === name && !p.starting);
+  let us = 0;
+  let them = 0;
+  let halfShown = false;
+  const out: React.ReactNode[] = [];
+  const sorted = [...events].sort((a, b) => minuteOf(a.minute) - minuteOf(b.minute));
+  sorted.forEach((e, i) => {
+    if (!halfShown && minuteOf(e.minute) > 45 && !/^45\+/.test(e.minute)) {
+      halfShown = true;
+      out.push(<div key={`ht${i}`} className="tl-mark"><span>מחצית · <bdi dir="ltr">{them}–{us}</bdi></span></div>);
+    }
+    let main = e.player ?? e.label;
+    let sub = '';
+    let icon: React.ReactNode = eventIcon[e.kind];
+    let score = '';
+    if (e.kind === 'goal') {
+      if (e.side === 'barca') us++; else them++;
+      score = `${them}–${us}`;
+      sub = [e.label !== 'גול' && e.label !== 'שער' ? e.label : '', e.extra[0] ? `בישול: ${e.extra[0]}` : ''].filter(Boolean).join(' · ');
+    } else if (e.kind === 'yellow' || e.kind === 'red') {
+      icon = <i className={`pm-card ${e.kind}`} />;
+      sub = e.kind === 'yellow' ? 'כרטיס צהוב' : 'כרטיס אדום';
+    } else if (e.kind === 'sub') {
+      const names = [e.player, ...e.extra].filter(Boolean) as string[];
+      const inName = names.find((n) => isBench(e.side, n)) ?? e.extra[0] ?? e.player;
+      const outName = names.find((n) => n !== inName);
+      main = `${inName} ⬆`;
+      sub = outName ? `⬇ ${outName}` : '';
+    } else {
+      sub = e.label;
+    }
+    const who = e.kind === 'sub' ? find(e.side, main.replace(' ⬆', '')) : find(e.side, e.player);
+    out.push(
+      <div key={i} className="tl-row">
+        <div className={`tl-card ${e.side} ${e.kind}`}>
+          <span className={`tl-av ${e.side}`}>
+            {who?.photo ? <img src={asset(who.photo)} alt="" loading="lazy" /> : <b>{who?.number ?? (main ?? '?').slice(0, 1)}</b>}
+            <span className="tl-ic">{icon}</span>
+          </span>
+          <div className="tl-text">
+            <b>{main}</b>
+            {sub && <span className={e.kind === 'sub' ? 'tl-out' : ''}>{sub}</span>}
+            {score && <span className="tl-score" dir="ltr">{score}</span>}
+          </div>
+        </div>
+        <span className="tl-min" dir="ltr">{e.minute}</span>
+      </div>,
+    );
+  });
+  return (
+    <section className="card">
+      <div className="tl-head"><span>ברצלונה</span><span>{opponent}</span></div>
+      <div className="tl">
+        {out}
+        <div className="tl-mark"><span>סיום · <bdi dir="ltr">{them}–{us}</bdi></span></div>
+      </div>
+    </section>
   );
 }
 
@@ -581,17 +647,18 @@ export function MatchPage({ data }: { data: SiteData }) {
           )}
 
           {tab === 'events' && (
-            <section className="card">
-              {detail.events.length === 0 && <div className="soon">אין אירועים</div>}
-              {detail.events.map((e, i) => <EventRow key={i} e={e} />)}
-            </section>
+            detail.events.length === 0 ? (
+              <section className="card"><div className="soon">אין אירועים</div></section>
+            ) : (
+              <EventsTimeline events={detail.events} lineups={detail.lineups} opponent={match.opponent.name} />
+            )
           )}
 
           {(detail.referee || detail.attendance) && (
             <div className="small" style={{ textAlign: 'center' }}>
-              {detail.referee && <>שופט: {detail.referee}</>}
+              {detail.referee && <>🧑‍⚖️ שופט: {detail.referee}</>}
               {detail.referee && detail.attendance ? ' · ' : ''}
-              {detail.attendance ? <>קהל: {detail.attendance.toLocaleString('he-IL')}</> : null}
+              {detail.attendance ? <>👥 קהל: {detail.attendance.toLocaleString('he-IL')}</> : null}
             </div>
           )}
         </>
