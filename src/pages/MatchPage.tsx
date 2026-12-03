@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import type { FormGame, Lineup, Match, MatchDetail, MatchEvent, MatchPreview, MissingPlayer, SiteData } from '../data/types';
+import type { CompetitionTables, FormGame, Lineup, Match, MatchDetail, MatchEvent, MatchPreview, MissingPlayer, SiteData } from '../data/types';
+import { useJson } from '../data/useJson';
 import { asset } from '../data/useSiteData';
 import { formatDate, formatTime, formatWeekday, outcome, outcomeLabel, pad2, splitCountdown } from '../lib/format';
 
@@ -84,14 +85,23 @@ function Countdown({ kickoff }: { kickoff: string }) {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
-  const { days, hours, minutes } = splitCountdown(new Date(kickoff).getTime() - now);
+  if (new Date(kickoff).getTime() <= now) return <div className="b-started"><i />המשחק התחיל · התוצאה תתעדכן בדקות הקרובות</div>;
+  const { days, hours, minutes, seconds } = splitCountdown(new Date(kickoff).getTime() - now);
   return (
-    <div className="countdown">
-      <div className="cd-unit"><div className="cd-num">{pad2(days)}</div><div className="cd-label">ימים</div></div>
-      <div className="cd-unit"><div className="cd-num">{pad2(hours)}</div><div className="cd-label">שעות</div></div>
-      <div className="cd-unit"><div className="cd-num">{pad2(minutes)}</div><div className="cd-label">דקות</div></div>
+    <div className="b-countdown" aria-label="ספירה לאחור">
+      <div><b>{pad2(days)}</b><span>ימים</span></div>
+      <div><b>{pad2(hours)}</b><span>שעות</span></div>
+      <div><b>{pad2(minutes)}</b><span>דקות</span></div>
+      <div><b>{pad2(seconds)}</b><span>שניות</span></div>
     </div>
   );
+}
+
+// "היום" / "מחר" / "בעוד N ימים" by Israel calendar days.
+function daysAway(kickoff: string) {
+  const day = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(d);
+  const diff = Math.round((Date.parse(day(new Date(kickoff))) - Date.parse(day(new Date()))) / 86400000);
+  return diff <= 0 ? 'היום' : diff === 1 ? 'מחר' : `בעוד ${diff} ימים`;
 }
 
 function Hero({ m, crest, venue }: { m: Match; crest?: string; venue?: string }) {
@@ -124,35 +134,38 @@ function Hero({ m, crest, venue }: { m: Match; crest?: string; venue?: string })
         {o && <span className={`badge ${o}`}>{outcomeLabel[o]} · הסתיים</span>}
       </div>
       <div className="hero-meta" style={{ textAlign: 'center' }}>
-        {venue ?? m.venue} · {formatWeekday(m.kickoff)} {formatDate(m.kickoff)} · {formatTime(m.kickoff)}
+        {venue ?? m.venue} · {formatWeekday(m.kickoff)} {formatDate(m.kickoff)}{started ? ` · ${formatTime(m.kickoff)}` : ''}
       </div>
+      {!started && <div style={{ textAlign: 'center' }}><span className="days-chip">{daysAway(m.kickoff)}</span></div>}
       {!started && <Countdown kickoff={m.kickoff} />}
     </section>
   );
 }
 
 const letter = { win: 'נ', draw: 'ת', loss: 'ה' } as const;
+const fullDate = (iso: string) =>
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(iso));
 
-function FormRow({ title, games }: { title: string; games: FormGame[] }) {
+function FormStrip({ title, games }: { title: string; games: FormGame[] }) {
+  const n = (r: FormGame['result']) => games.filter((g) => g.result === r).length;
+  const tone = n('win') > n('loss') ? 'win' : n('loss') > n('win') ? 'loss' : 'draw';
   return (
-    <div className="form-block">
-      <div className="spell-team">{title}</div>
+    <div className="pv-team">
+      <div className="pv-team-head">
+        <span>{title}</span>
+        {games.length > 0 && <span className={`pv-sum ${tone}`}>{n('win')} נ · {n('draw')} ת · {n('loss')} ה</span>}
+      </div>
       {games.length === 0 ? (
         <div className="small">אין נתונים</div>
       ) : (
-        <>
-          <div className="form-rings">
-            {[...games].reverse().map((g, i) => <span key={i} className={`ring tiny ${g.result}`}>{letter[g.result]}</span>)}
-          </div>
-          {games.map((g, i) => (
-            <div key={i} className="form-line small">
-              <span className={`ring tiny ${g.result}`}>{letter[g.result]}</span>
-              <bdi className="form-score">{g.for}–{g.against}</bdi>
-              <span className="form-opp">{g.opponent} ({g.home ? 'ב' : 'ח'})</span>
-              <span>{formatDate(g.date)}</span>
+        <div className="b-form">
+          {[...games].reverse().map((g, i) => (
+            <div key={i} className={`b-form-item ${g.result}`} title={`${g.opponent} · ${fullDate(g.date)}`}>
+              {g.crest ? <img className="b-form-crest" src={asset(g.crest)} alt={g.opponent} /> : <b>{letter[g.result]}</b>}
+              <span dir="ltr">{g.against}–{g.for}</span>
             </div>
           ))}
-        </>
+        </div>
       )}
     </div>
   );
@@ -160,16 +173,19 @@ function FormRow({ title, games }: { title: string; games: FormGame[] }) {
 
 function MissingList({ title, list }: { title: string; list: MissingPlayer[] }) {
   return (
-    <div className="form-block">
-      <div className="spell-team">{title}</div>
+    <div className="pv-missing">
+      <div className="pv-sub">{title} · {list.length}</div>
       {list.length === 0 ? (
         <div className="small">לא פורסמו חסרים</div>
       ) : (
         list.map((m) => (
-          <div key={m.playerId} className="form-line small">
-            <span>{m.kind === 'injury' ? '🩹' : '🟥'}</span>
-            <span className="form-opp"><b style={{ color: 'var(--text)' }}>{m.name}</b>{m.reason ? ` · ${m.reason}` : ''}</span>
-            {m.expectedReturn && <span>{m.expectedReturn}</span>}
+          <div key={m.playerId} className="pv-mi">
+            <span className={`pv-ic ${m.kind}`}>{m.kind === 'injury' ? '🩹' : '🟥'}</span>
+            <div className="pv-mi-text">
+              <b>{m.name}</b>
+              <div className="small">{m.reason || (m.kind === 'suspension' ? 'השעיה' : 'סיבה לא פורסמה')}</div>
+            </div>
+            {m.expectedReturn && <span className="pv-ret">חוזר: {m.expectedReturn}</span>}
           </div>
         ))
       )}
@@ -177,33 +193,82 @@ function MissingList({ title, list }: { title: string; list: MissingPlayer[] }) 
   );
 }
 
-function Preview({ p, opponent }: { p: MatchPreview; opponent: string }) {
+// Both teams side by side from the league table.
+function TableBattle({ table, opponent, oppCrest }: { table?: CompetitionTables; opponent: string; oppCrest?: string }) {
+  const us = table?.rows.find((r) => r.barca);
+  const them = table?.rows.find((r) => !r.barca && ((oppCrest && r.crest === oppCrest) || r.team === opponent));
+  if (!table || !us || !them) return null;
+  const per = (r: typeof us) => (r.played ? r.goalsFor / r.played : 0);
+  const rows: { label: string; a: number; b: number; fmt?: (x: number) => string; lowerBetter?: boolean }[] = [
+    { label: 'מקום', a: us.position, b: them.position, lowerBetter: true },
+    { label: 'נקודות', a: us.points, b: them.points },
+    { label: 'הפרש שערים', a: us.goalsFor - us.goalsAgainst, b: them.goalsFor - them.goalsAgainst, fmt: (x) => (x > 0 ? `+${x}` : `${x}`) },
+    { label: 'שערים למשחק', a: per(us), b: per(them), fmt: (x) => x.toFixed(1) },
+  ];
+  return (
+    <section className="card">
+      <div className="b-label"><i />קרב בטבלה · {table.competition}</div>
+      <div className="pv-battle-head"><span>ברצלונה</span><span>{opponent}</span></div>
+      {rows.map((r) => {
+        const aBetter = r.lowerBetter ? r.a < r.b : r.a > r.b;
+        const bBetter = r.lowerBetter ? r.b < r.a : r.b > r.a;
+        const f = r.fmt ?? String;
+        return (
+          <div key={r.label} className="pv-battle-row">
+            <b className={aBetter ? 'better' : ''} dir="ltr">{f(r.a)}</b>
+            <span className="small">{r.label}</span>
+            <b className={`end ${bBetter ? 'better' : ''}`} dir="ltr">{f(r.b)}</b>
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+function HeadToHead({ games }: { games: FormGame[] }) {
+  const n = (r: FormGame['result']) => games.filter((g) => g.result === r).length;
+  const pct = (r: FormGame['result']) => `${(n(r) / games.length) * 100}%`;
+  return (
+    <section className="card">
+      <div className="b-label"><i />מפגשים קודמים · {games.length} אחרונים</div>
+      <div className="pv-bar">
+        <i className="win" style={{ width: pct('win') }} />
+        <i className="draw" style={{ width: pct('draw') }} />
+        <i className="loss" style={{ width: pct('loss') }} />
+      </div>
+      <div className="pv-legend">
+        <span className="win-text">{n('win')} ניצחונות</span>
+        <span className="draw-text">{n('draw')} תיקו</span>
+        <span className="loss-text">{n('loss')} הפסדים</span>
+      </div>
+      {games.map((g, i) => (
+        <div key={i} className="pv-h2h">
+          <span className={`ring tiny ${g.result}`}>{letter[g.result]}</span>
+          <b dir="ltr">{g.against}–{g.for}</b>
+          <span className="small">{g.competition} · {g.home ? 'בית' : 'חוץ'}</span>
+          <span className="pv-date">{fullDate(g.date)}</span>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function Preview({ p, match, table }: { p: MatchPreview; match: Match; table?: CompetitionTables }) {
   return (
     <>
+      <TableBattle table={table} opponent={match.opponent.name} oppCrest={match.opponent.crest} />
       <section className="card">
-        <h2 className="card-title">📈 5 המשחקים האחרונים</h2>
-        <FormRow title="ברצלונה" games={p.form.barca} />
-        <FormRow title={opponent} games={p.form.opp} />
+        <div className="b-label"><i />כושר · 5 המשחקים האחרונים</div>
+        <FormStrip title="ברצלונה" games={p.form.barca} />
+        <FormStrip title={match.opponent.name} games={p.form.opp} />
       </section>
       <section className="card">
-        <h2 className="card-title">🚑 חסרים</h2>
+        <div className="b-label"><i />חסרים</div>
         <MissingList title="ברצלונה" list={p.missing.barca} />
-        <MissingList title={opponent} list={p.missing.opp} />
-        <div className="small" style={{ marginTop: 6 }}>הרשימה מתעדכנת ככל שהמשחק מתקרב.</div>
+        <MissingList title={match.opponent.name} list={p.missing.opp} />
+        <div className="small" style={{ marginTop: 8 }}>הרשימה מתעדכנת ככל שהמשחק מתקרב.</div>
       </section>
-      {p.h2h.length > 0 && (
-        <section className="card">
-          <h2 className="card-title">⚔️ מפגשים קודמים</h2>
-          {p.h2h.map((g, i) => (
-            <div key={i} className="form-line">
-              <span className={`ring tiny ${g.result}`}>{letter[g.result]}</span>
-              <bdi className="form-score">{g.for}–{g.against}</bdi>
-              <span className="form-opp small">{g.competition} · {g.home ? 'בית' : 'חוץ'}</span>
-              <span className="small">{formatDate(g.date)}</span>
-            </div>
-          ))}
-        </section>
-      )}
+      {p.h2h.length > 0 && <HeadToHead games={p.h2h} />}
     </>
   );
 }
@@ -213,6 +278,7 @@ export function MatchPage({ data }: { data: SiteData }) {
   const navigate = useNavigate();
   const match = data.matches.find((m) => m.id === id);
   const detail = useDetail(match ? id : undefined);
+  const tables = useJson<CompetitionTables[]>(match?.status === 'scheduled' ? 'tables.json' : '');
   const [tab, setTab] = useState<'lineups' | 'stats' | 'events'>('lineups');
   const [team, setTeam] = useState<'barca' | 'opp'>('barca');
   const [allStats, setAllStats] = useState(false);
@@ -244,7 +310,7 @@ export function MatchPage({ data }: { data: SiteData }) {
         </section>
       )}
 
-      {match.status === 'scheduled' && detail?.preview && <Preview p={detail.preview} opponent={match.opponent.name} />}
+      {match.status === 'scheduled' && detail?.preview && <Preview p={detail.preview} match={match} table={tables?.find((t) => t.competition === match.competition && t.rows.length > 0)} />}
       {match.status === 'scheduled' && !detail?.preview && detail !== undefined && (
         <div className="card soon">פרטים לקראת המשחק (כושר, חסרים ומפגשים קודמים) יופיעו כשהמשחק יהיה בין שני המשחקים הקרובים.</div>
       )}

@@ -89,9 +89,25 @@ const MONTHS_HE = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי
 function returnInHebrew(text) {
   if (!text) return undefined;
   const m = text.match(/^(Early|Mid|Late)?\s*([A-Za-z]+)\s+(\d{4})$/);
-  if (!m || !MONTHS.includes(m[2])) return text;
+  if (!m || !MONTHS.includes(m[2])) return phraseInHebrew(text);
   const part = { Early: 'תחילת ', Mid: 'אמצע ', Late: 'סוף ' }[m[1]] ?? '';
   return `${part}${MONTHS_HE[MONTHS.indexOf(m[2])]} ${m[3]}`;
+}
+// Other English phrases 365Scores uses for return dates.
+function phraseInHebrew(text) {
+  const t = text.trim();
+  let m;
+  if ((m = t.match(/^(?:About|Around|Approx\.?)?\s*(\d+)\s*-\s*(\d+)\s*(day|week|month)s?$/i))) return `בעוד ${m[1]}-${m[2]} ${{ day: 'ימים', week: 'שבועות', month: 'חודשים' }[m[3].toLowerCase()]}`;
+  if ((m = t.match(/^(?:About|Around)?\s*(a|one|1|\d+)\s*(day|week|month)s?$/i))) {
+    const n = /^(a|one|1)$/i.test(m[1]) ? 1 : Number(m[1]);
+    const unit = m[2].toLowerCase();
+    if (n === 1) return `בעוד ${{ day: 'יום', week: 'שבוע', month: 'חודש' }[unit]}`;
+    return `בעוד ${n} ${{ day: 'ימים', week: 'שבועות', month: 'חודשים' }[unit]}`;
+  }
+  if (/^(unknown|n\/a|tbc|tbd)$/i.test(t)) return 'לא ידוע';
+  if (/^end of season$/i.test(t)) return 'סוף העונה';
+  if (/^(doubtful|questionable)$/i.test(t)) return 'בספק';
+  return text;
 }
 function missingPlayers(game, side = 'barca') {
   if (!game) return [];
@@ -635,13 +651,14 @@ async function squadFile() {
 }
 
 // ---------- before a match: form, missing players, previous meetings ----------
-function outcomeFor(g, teamId) {
+async function outcomeFor(g, teamId) {
   const mine = g.homeCompetitor?.id === teamId ? g.homeCompetitor : g.awayCompetitor;
   const other = mine === g.homeCompetitor ? g.awayCompetitor : g.homeCompetitor;
   if (!mine || !other || mine.score < 0 || other.score < 0) return undefined;
   return {
     date: new Date(g.startTime).toISOString(),
     opponent: other.name,
+    crest: await saveImage('Competitors', other.id, other.imageVersion),
     home: mine === g.homeCompetitor,
     for: mine.score,
     against: other.score,
@@ -652,18 +669,22 @@ function outcomeFor(g, teamId) {
 
 async function lastFive(teamId) {
   const res = await api(`games/results/?competitors=${teamId}`);
-  return (res.games ?? [])
+  const games = (res.games ?? [])
     .filter((g) => g.statusGroup === 4)
     .sort((a, b) => b.startTime.localeCompare(a.startTime))
-    .slice(0, 5)
-    .map((g) => outcomeFor(g, teamId))
-    .filter(Boolean);
+    .slice(0, 5);
+  return (await Promise.all(games.map((g) => outcomeFor(g, teamId)))).filter(Boolean);
 }
 
 async function matchPreview(gameId) {
   const { game: g } = await api(`game/?gameId=${gameId}`);
   const barcaHome = g.homeCompetitor.id === BARCA;
   const them = barcaHome ? g.awayCompetitor : g.homeCompetitor;
+  if (!globalThis.loggedPreviewKeys) {
+    globalThis.loggedPreviewKeys = true;
+    const pick = (o) => Object.keys(o ?? {}).filter((k) => /offic|refer|tv|broad|channel|predict|probable|lineup/i.test(k));
+    console.log(`preview keys: game=${pick(g).join(',') || '-'} home=${pick(g.homeCompetitor).join(',') || '-'} officials=${JSON.stringify(g.officials ?? g.referees ?? null)?.slice(0, 200)} tv=${JSON.stringify(g.tvNetworks ?? g.broadcasters ?? null)?.slice(0, 200)}`);
+  }
   const preview = {
     form: { barca: await lastFive(BARCA).catch(() => []), opp: await lastFive(them.id).catch(() => []) },
     missing: { barca: missingPlayers(g, 'barca'), opp: missingPlayers(g, 'opp') },
@@ -673,16 +694,11 @@ async function matchPreview(gameId) {
   try {
     const h = await api(`games/h2h/?gameId=${gameId}`);
     const games = h.game?.h2hGames ?? h.h2hGames ?? h.games ?? g.h2hGames ?? [];
-    preview.h2h = games
+    const recent = games
       .filter((x) => x.id !== g.id && x.statusGroup === 4)
       .sort((a, b) => b.startTime.localeCompare(a.startTime))
-      .slice(0, 5)
-      .map((x) => outcomeFor(x, BARCA))
-      .filter(Boolean);
-    if (!globalThis.loggedH2h) {
-      globalThis.loggedH2h = true;
-      console.log(`h2h ${gameId}: game keys=${Object.keys(h.game ?? {}).filter((k) => /h2h|game/i.test(k)).join(',')} games=${games.length}`);
-    }
+      .slice(0, 5);
+    preview.h2h = (await Promise.all(recent.map((x) => outcomeFor(x, BARCA)))).filter(Boolean);
   } catch (e) {
     console.warn(`h2h ${gameId}: ${e.message}`);
   }

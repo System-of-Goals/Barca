@@ -107,6 +107,7 @@ export interface MatchStat {
 export interface FormGame {
   date: string;
   opponent: string;
+  crest?: string;
   home: boolean;
   for: number;
   against: number;
