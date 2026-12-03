@@ -901,3 +901,15 @@ body::before {
 .sheet-row-line b { font-weight: 900; }
 .sheet-bar { height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); margin-top: 5px; overflow: hidden; }
 .sheet-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--blue), var(--garnet)); border-radius: 4px; }
+
+/* Missing players (injured / suspended) under the lineup */
+.missing-label i { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+.miss-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.bench .b-label + .miss-row { border-top: 0; }
+.miss-av { position: relative; flex-shrink: 0; filter: grayscale(0.45); opacity: 0.9; }
+.miss-ic { position: absolute; top: -6px; right: -8px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: var(--night); border: 1px solid rgba(255, 255, 255, 0.2); }
+.miss-text { flex: 1; min-width: 0; }
+.miss-text b { font-size: 14px; }
+.miss-tag { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; border: 1px solid; margin-inline-start: 4px; }
+.miss-tag.inj { color: #f87171; background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.3); }
+.miss-tag.sus { color: #facc15; background: rgba(250, 204, 21, 0.12); border-color: rgba(250, 204, 21, 0.3); }

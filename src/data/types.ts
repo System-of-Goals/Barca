@@ -92,6 +92,7 @@ export interface LineupPlayer {
   photo?: string;
   stats?: { name: string; value: string; cat?: number; top?: boolean }[]; // match stats, Hebrew names
   heatMap?: string; // image URL (365Scores)
+  missing?: { kind: 'injury' | 'suspension'; reason?: string; expectedReturn?: string }; // not available for this match
 }
 
 export interface Lineup {

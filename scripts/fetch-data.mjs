@@ -109,6 +109,11 @@ function phraseInHebrew(text) {
   if (/^(doubtful|questionable)$/i.test(t)) return 'בספק';
   return text;
 }
+function missingInfo(m) {
+  const reason = m.injury?.reason ?? m.suspension?.reason ?? m.reason;
+  const suspended = Boolean(m.suspension) || /השעי|כרטיס|הרחק/.test(reason ?? '') || (m.injury?.categoryId ?? 1) !== 1;
+  return { kind: suspended ? 'suspension' : 'injury', reason: reason || undefined, expectedReturn: returnInHebrew(m.injury?.expectedReturn ?? m.suspension?.expectedReturn) };
+}
 function missingPlayers(game, side = 'barca') {
   if (!game) return [];
   const barcaHome = game.homeCompetitor?.id === BARCA;
@@ -285,6 +290,8 @@ async function matchDetail(gameId, competition, finished) {
           ? [...m.stats].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map((x) => ({ name: x.name, value: String(x.value), cat: x.categoryId, ...(x.isTop ? { top: true } : {}) }))
           : undefined,
         heatMap: m.heatMap || undefined,
+        // Injured / suspended players come in the same list (status 3): mark them with the reason.
+        ...(m.status === 3 ? { missing: missingInfo(m) } : {}),
       });
     }
     return { formation: lu.formation, players };

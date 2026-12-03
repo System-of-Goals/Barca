@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import type { CompetitionTables, FormGame, Lineup, LineupPlayer, Match, MatchDetail, MatchEvent, MatchPreview, MissingPlayer, SiteData } from '../data/types';
+import type { CompetitionTables, FormGame, Lineup, LineupPlayer, Squad, Match, MatchDetail, MatchEvent, MatchPreview, MissingPlayer, SiteData } from '../data/types';
 import { useJson } from '../data/useJson';
 import { asset } from '../data/useSiteData';
 import { formatDate, formatTime, formatWeekday, outcome, outcomeLabel, pad2, splitCountdown } from '../lib/format';
@@ -185,10 +185,11 @@ function PlayerSheet({ players, index, marks, onMove, onClose }: {
 }
 
 // Vertical pitch (fits a phone): own goal at the bottom, attack upwards.
-function Pitch({ lineup, events }: { lineup: Lineup; events: MatchEvent[] }) {
+function Pitch({ lineup, events, squad }: { lineup: Lineup; events: MatchEvent[]; squad?: Squad | null }) {
   const subs = events.filter((e) => e.kind === 'sub');
   const starters = lineup.players.filter((p) => p.starting && p.line !== undefined && p.side !== undefined);
-  const bench = lineup.players.filter((p) => !p.starting && (p.number ?? 0) >= 0);
+  const bench = lineup.players.filter((p) => !p.starting && !p.missing && (p.number ?? 0) >= 0);
+  const missing = lineup.players.filter((p) => p.missing);
   // A substitution event names both players; the one sitting on the bench is the one coming on.
   const benchNames = new Set(bench.map((p) => p.name));
   const cameOn = new Map<string, { minute: string; replaced?: string }>();
@@ -261,7 +262,7 @@ function Pitch({ lineup, events }: { lineup: Lineup; events: MatchEvent[] }) {
       )}
       {unused.length > 0 && (
         <div className="bench">
-          <div className="b-label"><i />{used.length ? 'לא שותפו' : 'ספסל'} · {unused.length}</div>
+          <div className="b-label"><i />{used.length ? 'ספסל · לא שותפו' : 'ספסל'} · {unused.length}</div>
           <div className="bench-grid">
             {unused.map((p) => (
               <div key={p.id} className="bench-p">
@@ -270,6 +271,35 @@ function Pitch({ lineup, events }: { lineup: Lineup; events: MatchEvent[] }) {
               </div>
             ))}
           </div>
+        </div>
+      )}
+      {missing.length > 0 && (
+        <div className="bench">
+          <div className="b-label missing-label"><i />חסרים · {missing.length}</div>
+          {missing.map((p) => {
+            const info = p.missing!;
+            const sus = info.kind === 'suspension';
+            const season = squad?.players.find((x) => x.id === p.id)?.season;
+            return (
+              <div key={p.id} className="miss-row">
+                <span className="miss-av">
+                  <Avatar p={p} />
+                  <span className="miss-ic">{sus ? '🟥' : '🩹'}</span>
+                </span>
+                <div className="miss-text">
+                  <div><b>{p.name}</b> <span className={`miss-tag ${sus ? 'sus' : 'inj'}`}>{info.reason ?? (sus ? 'מושעה' : 'סיבה לא פורסמה')}</span></div>
+                  {info.expectedReturn && <div className="small">חוזר: {info.expectedReturn}</div>}
+                  {squad && (
+                    <div className="small">
+                      {season?.apps
+                        ? [`${season.apps} הופעות`, season.goals ? `${season.goals} שערים` : '', season.assists ? `${season.assists} בישולים` : ''].filter(Boolean).join(' · ')
+                        : 'טרם שותף העונה'}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
       {open !== undefined && (
@@ -478,6 +508,7 @@ export function MatchPage({ data }: { data: SiteData }) {
   const navigate = useNavigate();
   const match = data.matches.find((m) => m.id === id);
   const detail = useDetail(match ? id : undefined);
+  const squad = useJson<Squad>(match && match.status !== 'scheduled' ? 'players.json' : '');
   const tables = useJson<CompetitionTables[]>(match?.status === 'scheduled' ? 'tables.json' : '');
   const [tab, setTab] = useState<'lineups' | 'stats' | 'events'>('lineups');
   const [team, setTeam] = useState<'barca' | 'opp'>('barca');
@@ -530,7 +561,7 @@ export function MatchPage({ data }: { data: SiteData }) {
                 <button className={team === 'opp' ? 'chip active' : 'chip'} onClick={() => setTeam('opp')}>{match.opponent.name}</button>
                 {lineup?.formation && <span className="small" style={{ marginInlineStart: 'auto', alignSelf: 'center' }}>מערך <bdi dir="ltr">{lineup.formation}</bdi></span>}
               </div>
-              {lineup ? <Pitch lineup={lineup} events={(detail?.events ?? []).filter((e) => e.side === team)} /> : <div className="soon">ההרכבים עוד לא פורסמו</div>}
+              {lineup ? <Pitch lineup={lineup} events={(detail?.events ?? []).filter((e) => e.side === team)} squad={team === 'barca' ? squad : undefined} /> : <div className="soon">ההרכבים עוד לא פורסמו</div>}
             </section>
           )}
 
