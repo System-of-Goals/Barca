@@ -792,7 +792,10 @@ async function build() {
       const d = await matchDetail(m.id, m.competition, m.status === 'finished' && !isFriendly(m.competition));
       if (m.venue === 'בית' || m.venue === 'חוץ') m.venue = d.venue ?? m.venue;
       await writeFile(`${OUT_DIR}/matches/${m.id}.json`, JSON.stringify(d));
-      if (!details) console.log(`sample detail ${m.id}: ${d.events.length} events, ${d.stats.length} stats, lineup ${JSON.stringify(d.lineups.barca?.players?.slice(0, 2))}`);
+      if (!details) {
+        const subs = d.events.filter((e) => e.kind === 'sub');
+        console.log(`sample detail ${m.id}: ${d.events.length} events (${subs.length} subs, e.g. ${JSON.stringify(subs[0] ?? null)}), ${d.stats.length} stats`);
+      }
       details++;
     } catch (e) {
       console.warn(`match ${m.id}: ${e.message}`);
