@@ -658,3 +658,59 @@ body::before {
 /* Generic hero cards (match page, player page) keep the blue→garnet glow */
 .hero { border-radius: 26px; background: linear-gradient(145deg, rgba(30, 111, 217, 0.55), rgba(60, 30, 120, 0.35) 50%, rgba(194, 24, 91, 0.55)); border: 1px solid rgba(255, 255, 255, 0.14); }
 .back { color: var(--muted); font-weight: 800; }
+
+/* ---------- Modern theme: match page ---------- */
+.match-hero { padding: 18px 16px; }
+.match-hero::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 26px, transparent 26px 52px); pointer-events: none; }
+.match-hero > * { position: relative; }
+.hero-label { font-size: 11px; font-weight: 800; letter-spacing: 0.3px; color: rgba(255, 255, 255, 0.8); opacity: 1; }
+.vs-team { font-size: 15px; }
+.vs-team img, .crest-ph { width: 62px; height: 62px; }
+.vs-score { color: #fff; font-size: 52px; text-shadow: 0 4px 24px rgba(0, 0, 0, 0.35); }
+.vs-score .score-dash { color: rgba(255, 255, 255, 0.55); }
+.vs-time { color: #fff; font-size: 30px; }
+.hero-meta { font-size: 12px; opacity: 0.8; }
+.badge { border-radius: 999px; padding: 3px 12px; font-size: 12px; border: 1px solid; }
+.badge.win { color: #4ade80; background: rgba(34, 197, 94, 0.15); border-color: rgba(34, 197, 94, 0.35); }
+.badge.draw { color: #cbd5e1; background: rgba(148, 163, 184, 0.15); border-color: rgba(148, 163, 184, 0.35); }
+.badge.loss { color: #f87171; background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.35); }
+.countdown { gap: 8px; }
+.cd-unit { background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 9px 0; }
+.cd-num { font-size: 30px; background: linear-gradient(180deg, #fff 20%, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cd-label { font-size: 11px; color: rgba(255, 255, 255, 0.8); font-weight: 600; }
+
+/* Pitch: deep, calm green with faint stripes and thin lines */
+.pitch {
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(420px 300px at 50% 105%, rgba(30, 111, 217, 0.22), transparent 70%),
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0 8%, transparent 8% 16%),
+    linear-gradient(180deg, #0f2d24, #0a1f19);
+}
+.pitch-lines { border: 1.5px solid rgba(255, 255, 255, 0.16); border-radius: 10px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.16)) center / 100% 1.5px no-repeat,
+    radial-gradient(circle, transparent 13%, rgba(255, 255, 255, 0.16) 13.5%, transparent 14.3%) center / 100% 100% no-repeat; }
+.pitch-photo { width: 44px; height: 44px; border-color: rgba(245, 197, 24, 0.85); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); }
+.pitch-badge { background: var(--night); }
+.pitch-name { font-weight: 800; text-shadow: 0 1px 4px #000; }
+.rating { border-radius: 6px; padding: 0 5px; background: rgba(148, 163, 184, 0.35); }
+.rating.hi { background: rgba(34, 197, 94, 0.9); color: #04110a; }
+.rating.lo { background: rgba(239, 68, 68, 0.9); }
+.bench-player { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+
+/* Stats and events */
+.stat-head { color: var(--muted); font-size: 12px; }
+.stat-values b { color: var(--text); }
+.stat-values b:first-child { color: var(--gold); }
+.stat-bar { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); }
+.stat-bar span { border-radius: 999px; background: linear-gradient(90deg, var(--blue), var(--garnet)); box-shadow: 0 0 10px rgba(194, 24, 91, 0.45); }
+.event-row + .event-row, .match-row + .match-row, .stand-row + .stand-row { border-top-color: var(--line); }
+.event-min { color: var(--gold); }
+.ring { border-width: 0; }
+.ring.win { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+.ring.draw { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+.ring.loss { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+.match-score { color: var(--text); }
+.score { color: var(--text); }
