@@ -645,7 +645,7 @@ async function legendPhotos() {
 // The channel is found from the links on one.co.il; its public RSS feed (last 15 videos) is read on every
 // run, and a highlights video found for a played match is kept in public/data/highlights.json.
 const YT_HEADERS = { 'user-agent': 'Mozilla/5.0 (personal non-commercial fan site)', 'accept-language': 'he,en;q=0.8' };
-const YT_CHANNEL_ID = ''; // filled in once the log shows ONE's channel id
+const YT_CHANNEL_ID = 'UCgbHJENV6UgIZl1Rp_GXCfw'; // ONE (one.co.il), found from the links on its site
 async function feed(channel) {
   const xml = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channel}`, { headers: YT_HEADERS }).then((r) => (r.ok ? r.text() : ''));
   return [...xml.matchAll(/<entry>[\s\S]*?<yt:videoId>([\w-]+)<\/yt:videoId>[\s\S]*?<title>([^<]*)<\/title>[\s\S]*?<published>([^<]+)<\/published>/g)]
