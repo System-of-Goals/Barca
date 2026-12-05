@@ -743,7 +743,7 @@ async function expectedLineup(c, people) {
     });
   }
   // "Confirmed" once the clubs publish the team sheet; until then 365Scores' prediction.
-  const confirmed = /confirm|official|רשמי|מאושר/i.test(`${lu.status ?? ''} ${lu.statusText ?? ''} ${lu.title ?? ''}`) || lu.isConfirmed === true;
+  const confirmed = lu.isProbable === false || /confirm|official|רשמי|מאושר/i.test(`${lu.status ?? ''} ${lu.statusText ?? ''} ${lu.title ?? ''}`) || lu.isConfirmed === true;
   return { formation: lu.formation, players, confirmed };
 }
 
