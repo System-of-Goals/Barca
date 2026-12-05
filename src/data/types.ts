@@ -128,6 +128,8 @@ export interface MissingPlayer {
 }
 
 export interface MatchPreview {
+  /** Expected starting elevens (365Scores' prediction, or the official team sheet when `confirmed`). */
+  lineups?: { barca?: Lineup & { confirmed?: boolean }; opp?: Lineup & { confirmed?: boolean } };
   form: { barca: FormGame[]; opp: FormGame[] };
   missing: { barca: MissingPlayer[]; opp: MissingPlayer[] };
   h2h: FormGame[]; // from Barcelona's side

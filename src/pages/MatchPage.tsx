@@ -556,6 +556,30 @@ function HeadToHead({ games, crest, oppCrest, opponent, matches }: { games: Form
   );
 }
 
+function ExpectedLineup({ lineups, opponent }: { lineups: NonNullable<MatchPreview['lineups']>; opponent: string }) {
+  const [team, setTeam] = useState<'barca' | 'opp'>(lineups.barca ? 'barca' : 'opp');
+  const lu = lineups[team];
+  const confirmed = lineups.barca?.confirmed || lineups.opp?.confirmed;
+  return (
+    <section className="card">
+      <div className="b-label"><i />{confirmed ? 'הרכב רשמי' : 'הרכב משוער'}</div>
+      <div className="xl-tabs">
+        <button className={team === 'barca' ? 'on' : ''} onClick={() => setTeam('barca')}>ברצלונה</button>
+        <button className={team === 'opp' ? 'on' : ''} onClick={() => setTeam('opp')}>{opponent}</button>
+      </div>
+      {lu ? (
+        <>
+          {lu.formation && <div className="small xl-form">מערך <bdi dir="ltr">{lu.formation}</bdi></div>}
+          <Pitch lineup={lu} events={[]} />
+        </>
+      ) : (
+        <div className="soon">אין עדיין הרכב צפוי ל{team === 'barca' ? 'ברצלונה' : opponent}</div>
+      )}
+      {!confirmed && <div className="small" style={{ textAlign: 'center', marginTop: 8 }}>הערכה של 365Scores · ההרכב הרשמי מתפרסם כשעה לפני המשחק</div>}
+    </section>
+  );
+}
+
 function Preview({ p, match, table, crest, matches }: { p: MatchPreview; match: Match; table?: CompetitionTables; crest?: string; matches: Match[] }) {
   return (
     <>
@@ -607,6 +631,7 @@ export function MatchPage({ data }: { data: SiteData }) {
       <Hero m={match} crest={data.crest} venue={detail?.venue} />
 
 
+      {match.status === 'scheduled' && (detail?.preview?.lineups?.barca || detail?.preview?.lineups?.opp) && <ExpectedLineup lineups={detail.preview.lineups} opponent={match.opponent.name} />}
       {match.status === 'scheduled' && detail?.preview && <Preview p={detail.preview} match={match} crest={data.crest} matches={data.matches} table={tables?.find((t) => t.competition === match.competition && t.rows.length > 0)} />}
       {match.status === 'scheduled' && !detail?.preview && detail !== undefined && (
         <div className="card soon">פרטים לקראת המשחק (כושר, חסרים ומפגשים קודמים) יופיעו כשהמשחק יהיה בין שני המשחקים הקרובים.</div>

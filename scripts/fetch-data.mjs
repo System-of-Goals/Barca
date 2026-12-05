@@ -722,6 +722,31 @@ async function lastFive(teamId) {
   return (await Promise.all(games.map((g) => outcomeFor(g, teamId)))).filter(Boolean);
 }
 
+// The expected (or, about an hour before kick-off, confirmed) starting eleven of an upcoming match.
+// 365Scores sends it in the same lineup lists as the missing players: starters have status 1.
+async function expectedLineup(c, people) {
+  const lu = c?.lineups;
+  const starters = (lu?.members ?? []).filter((m) => m.status === 1 && m.yardFormation);
+  if (starters.length < 11) return undefined;
+  const players = [];
+  for (const m of starters) {
+    const p = people.get(m.id) ?? {};
+    players.push({
+      id: String(p.athleteId ?? m.id),
+      name: p.shortName || p.name || '',
+      number: p.jerseyNumber,
+      starting: true,
+      position: m.position?.name,
+      line: m.yardFormation.fieldLine,
+      side: m.yardFormation.fieldSide,
+      photo: p.athleteId ? await saveImage('Athletes', p.athleteId, p.imageVersion) : undefined,
+    });
+  }
+  // "Confirmed" once the clubs publish the team sheet; until then 365Scores' prediction.
+  const confirmed = /confirm|official|רשמי|מאושר/i.test(`${lu.status ?? ''} ${lu.statusText ?? ''} ${lu.title ?? ''}`) || lu.isConfirmed === true;
+  return { formation: lu.formation, players, confirmed };
+}
+
 async function matchPreview(gameId) {
   const { game: g } = await api(`game/?gameId=${gameId}`);
   const barcaHome = g.homeCompetitor.id === BARCA;
@@ -731,7 +756,12 @@ async function matchPreview(gameId) {
     const pick = (o) => Object.keys(o ?? {}).filter((k) => /offic|refer|tv|broad|channel|predict|probable|lineup/i.test(k));
     console.log(`preview keys: game=${pick(g).join(',') || '-'} home=${pick(g.homeCompetitor).join(',') || '-'} officials=${JSON.stringify(g.officials ?? g.referees ?? null)?.slice(0, 200)} tv=${JSON.stringify(g.tvNetworks ?? g.broadcasters ?? null)?.slice(0, 200)}`);
   }
+  const people = new Map((g.members ?? []).map((m) => [m.id, m]));
+  const us = barcaHome ? g.homeCompetitor : g.awayCompetitor;
+  const luInfo = (c) => { const { members, ...rest } = c?.lineups ?? {}; return `${JSON.stringify(rest).slice(0, 160)} starters=${(members ?? []).filter((m) => m.status === 1).length}`; };
+  console.log(`expected lineups ${gameId}: barca ${luInfo(us)} · opp ${luInfo(them)}`);
   const preview = {
+    lineups: { barca: await expectedLineup(us, people), opp: await expectedLineup(them, people) },
     form: { barca: await lastFive(BARCA).catch(() => []), opp: await lastFive(them.id).catch(() => []) },
     missing: { barca: await withPhotos(missingPlayers(g, 'barca')), opp: await withPhotos(missingPlayers(g, 'opp')) },
     h2h: [],
@@ -836,7 +866,7 @@ async function build() {
     try {
       const p = await matchPreview(m.id);
       await writeFile(`${OUT_DIR}/matches/${m.id}.json`, JSON.stringify(p));
-      console.log(`preview ${m.id}: form ${p.preview.form.barca.length}/${p.preview.form.opp.length}, missing ${p.preview.missing.barca.length}/${p.preview.missing.opp.length}, h2h ${p.preview.h2h.length}`);
+      console.log(`preview ${m.id}: form ${p.preview.form.barca.length}/${p.preview.form.opp.length}, missing ${p.preview.missing.barca.length}/${p.preview.missing.opp.length}, h2h ${p.preview.h2h.length}, lineups ${p.preview.lineups.barca?.players.length ?? 0}/${p.preview.lineups.opp?.players.length ?? 0}`);
     } catch (e) {
       console.warn(`preview ${m.id}: ${e.message}`);
     }
