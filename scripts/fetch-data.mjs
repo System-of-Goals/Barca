@@ -646,28 +646,41 @@ async function legendPhotos() {
 // run, and a highlights video found for a played match is kept in public/data/highlights.json.
 const YT_HEADERS = { 'user-agent': 'Mozilla/5.0 (personal non-commercial fan site)', 'accept-language': 'he,en;q=0.8' };
 const YT_CHANNEL_ID = ''; // filled in once the log shows ONE's channel id
-async function oneChannelId() {
-  if (YT_CHANNEL_ID) return YT_CHANNEL_ID;
-  const home = await fetch('https://www.one.co.il/', { headers: YT_HEADERS }).then((r) => r.text());
-  const links = [...new Set(home.match(/youtube\.com\/(?:@[\w.-]+|channel\/UC[\w-]{22}|c\/[\w.-]+|user\/[\w.-]+)/g) ?? [])];
-  console.log(`highlights: youtube links on one.co.il: ${links.join(', ') || 'none'}`);
-  for (const l of links) {
-    const direct = l.match(/channel\/(UC[\w-]{22})/);
-    if (direct) return direct[1];
-    const page = await fetch(`https://www.${l}`, { headers: YT_HEADERS }).then((r) => r.text()).catch(() => '');
-    const id = page.match(/"(?:externalId|channelId)":"(UC[\w-]{22})"/)?.[1];
-    if (id) return id;
+async function feed(channel) {
+  const xml = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channel}`, { headers: YT_HEADERS }).then((r) => (r.ok ? r.text() : ''));
+  return [...xml.matchAll(/<entry>[\s\S]*?<yt:videoId>([\w-]+)<\/yt:videoId>[\s\S]*?<title>([^<]*)<\/title>[\s\S]*?<published>([^<]+)<\/published>/g)]
+    .map(([, id, title, published]) => ({ id, title: title.replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#39;/g, "'"), published }));
+}
+// Returns ONE's channel and its latest videos. one.co.il links to more than one channel: take the busiest.
+async function oneChannel() {
+  const ids = new Set(YT_CHANNEL_ID ? [YT_CHANNEL_ID] : []);
+  if (!ids.size) {
+    const home = await fetch('https://www.one.co.il/', { headers: YT_HEADERS }).then((r) => r.text());
+    const links = [...new Set(home.match(/youtube\.com\/(?:@[\w.-]+|channel\/UC[\w-]{22}|c\/[\w.-]+|user\/[\w.-]+)/g) ?? [])];
+    for (const l of links) {
+      const direct = l.match(/channel\/(UC[\w-]{22})/);
+      if (direct) ids.add(direct[1]);
+      else {
+        const page = await fetch(`https://www.${l}`, { headers: YT_HEADERS }).then((r) => r.text()).catch(() => '');
+        const id = page.match(/"externalId":"(UC[\w-]{22})"/)?.[1] ?? page.match(/channel\/(UC[\w-]{22})"/)?.[1];
+        if (id) ids.add(id);
+      }
+    }
   }
-  throw new Error('no channel found');
+  let best = { channel: '', videos: [] };
+  for (const channel of ids) {
+    const videos = await feed(channel).catch(() => []);
+    console.log(`highlights: channel ${channel}: ${videos.length} videos, latest: ${videos.slice(0, 3).map((v) => `${v.published.slice(0, 10)} ${v.title}`).join(' | ')}`);
+    if (videos.length > best.videos.length) best = { channel, videos };
+  }
+  if (!best.channel) throw new Error('no channel found');
+  return best;
 }
 async function highlights(matches) {
   const file = `${OUT_DIR}/highlights.json`;
   const prev = await fetch(`${LIVE_IMG}data/highlights.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   const out = { ...prev };
-  const channel = await oneChannelId();
-  const xml = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channel}`, { headers: YT_HEADERS }).then((r) => r.text());
-  const videos = [...xml.matchAll(/<entry>[\s\S]*?<yt:videoId>([\w-]+)<\/yt:videoId>[\s\S]*?<title>([^<]*)<\/title>[\s\S]*?<published>([^<]+)<\/published>/g)]
-    .map(([, id, title, published]) => ({ id, title: title.replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#39;/g, "'"), published }));
+  const { channel, videos } = await oneChannel();
   console.log(`highlights: channel ${channel}, ${videos.length} videos · barca: ${videos.filter((v) => /ברצלונה|בארסה|Barcelona|Barça/i.test(v.title)).map((v) => `${v.published.slice(0, 10)} ${v.title}`).join(' | ') || 'none'}`);
   const words = (name) => name.split(/[\s-]+/).filter((w) => w.length >= 3);
   for (const m of matches.filter((x) => x.status === 'finished' && !out[x.id])) {
