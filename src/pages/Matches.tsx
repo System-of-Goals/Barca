@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import type { Match, SiteData } from '../data/types';
+import type { Highlights, Match, SiteData } from '../data/types';
+import { useJson } from '../data/useJson';
 import { asset } from '../data/useSiteData';
 import { formatDate, formatTime, outcome } from '../lib/format';
 
@@ -18,7 +19,7 @@ const Crest = ({ m, size }: { m: Match; size?: number }) => {
   return src ? <img className="mr-crest" style={size ? { width: size, height: size } : undefined} src={src} alt="" /> : <span className="mr-crest crest-ph" />;
 };
 
-function Calendar({ matches, initialMonth }: { matches: Match[]; initialMonth: string }) {
+function Calendar({ matches, initialMonth, highlights }: { matches: Match[]; initialMonth: string; highlights?: Highlights | null }) {
   const months = [...new Set(matches.map((m) => monthKey(m.kickoff)))].sort();
   const [month, setMonth] = useState(initialMonth);
   useEffect(() => setMonth(initialMonth), [initialMonth]);
@@ -46,6 +47,7 @@ function Calendar({ matches, initialMonth }: { matches: Match[]; initialMonth: s
           const cls = ['cal-day', m ? `has ${o ?? (m.status === 'live' ? 'live' : 'next')}` : '', key === today ? 'today' : ''].join(' ');
           return m ? (
             <Link key={key} to={`/matches/${m.id}`} className={cls} aria-label={`${m.opponent.name} · ${formatDate(m.kickoff)}`}>
+              {highlights?.[m.id] && <span className="cal-hl" aria-label="יש תקציר">▶</span>}
               <span className="cal-num">{d}</span>
               <Crest m={m} size={22} />
               <span className="cal-sc" dir="ltr">{o || m.status === 'live' ? `${m.opponentGoals ?? 0}–${m.barcaGoals ?? 0}` : formatTime(m.kickoff)}</span>
@@ -56,7 +58,7 @@ function Calendar({ matches, initialMonth }: { matches: Match[]; initialMonth: s
         })}
       </div>
       <div className="cal-legend">
-        <span><i className="win" />ניצחון</span><span><i className="draw" />תיקו</span><span><i className="loss" />הפסד</span><span><i className="next" />משחק קרוב</span>
+        <span><i className="win" />ניצחון</span><span><i className="draw" />תיקו</span><span><i className="loss" />הפסד</span><span><i className="next" />משחק קרוב</span>{highlights && Object.keys(highlights).length > 0 && <span><b className="cal-hl-key">▶</b>תקציר</span>}
       </div>
       <div className="small" style={{ textAlign: 'center', marginTop: 10 }}>לחיצה על יום עם משחק פותחת את דף המשחק</div>
     </section>
@@ -65,6 +67,7 @@ function Calendar({ matches, initialMonth }: { matches: Match[]; initialMonth: s
 
 export function Matches({ data }: { data: SiteData }) {
   const [comp, setComp] = useState<string>('הכול');
+  const highlights = useJson<Highlights>('highlights.json');
 
   // All friendly tournaments (Gamper trophy, club friendlies…) share one chip.
   const group = (c: string) => (isFriendly(c) ? 'ידידות' : c);
@@ -132,7 +135,7 @@ export function Matches({ data }: { data: SiteData }) {
         </Link>
       )}
 
-      {inComp.length > 0 && <Calendar matches={inComp} initialMonth={calMonth} />}
+      {inComp.length > 0 && <Calendar matches={inComp} initialMonth={calMonth} highlights={highlights} />}
 
     </main>
   );

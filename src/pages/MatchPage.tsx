@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import type { CompetitionTables, FormGame, Lineup, LineupPlayer, Squad, Match, MatchDetail, MatchEvent, MatchPreview, MissingPlayer, SiteData } from '../data/types';
+import type { CompetitionTables, FormGame, Highlights, Lineup, LineupPlayer, Squad, Match, MatchDetail, MatchEvent, MatchPreview, MissingPlayer, SiteData } from '../data/types';
 import { useJson } from '../data/useJson';
 import { asset } from '../data/useSiteData';
 import { formatDate, formatTime, formatWeekday, outcome, outcomeLabel, pad2, splitCountdown } from '../lib/format';
@@ -556,6 +556,33 @@ function HeadToHead({ games, crest, oppCrest, opponent, matches }: { games: Form
   );
 }
 
+function HighlightsCard({ video }: { video: { videoId: string; title: string } }) {
+  const [playing, setPlaying] = useState(false);
+  return (
+    <section className="card">
+      <div className="b-label hl-label"><i />תקציר המשחק</div>
+      <div className="hl-vid">
+        {playing ? (
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${video.videoId}?autoplay=1&rel=0&playsinline=1`}
+            title={video.title}
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+          />
+        ) : (
+          <button onClick={() => setPlaying(true)} aria-label="ניגון התקציר">
+            <img src={`https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`} alt="" loading="lazy" />
+            <span className="hl-src">ONE</span>
+            <span className="hl-play">▶</span>
+          </button>
+        )}
+      </div>
+      <div className="hl-title">{video.title}</div>
+      <a className="hl-yt" href={`https://www.youtube.com/watch?v=${video.videoId}`} target="_blank" rel="noopener noreferrer">פתיחה ביוטיוב ›</a>
+    </section>
+  );
+}
+
 function ExpectedLineup({ lineups, opponent }: { lineups: NonNullable<MatchPreview['lineups']>; opponent: string }) {
   const [team, setTeam] = useState<'barca' | 'opp'>(lineups.barca ? 'barca' : 'opp');
   const lu = lineups[team];
@@ -606,6 +633,7 @@ export function MatchPage({ data }: { data: SiteData }) {
   const match = data.matches.find((m) => m.id === id);
   const detail = useDetail(match ? id : undefined);
   const squad = useJson<Squad>(match && match.status !== 'scheduled' ? 'players.json' : '');
+  const highlights = useJson<Highlights>(match && match.status !== 'scheduled' ? 'highlights.json' : '');
   const tables = useJson<CompetitionTables[]>(match?.status === 'scheduled' ? 'tables.json' : '');
   const [tab, setTab] = useState<'lineups' | 'stats' | 'events'>('lineups');
   const [team, setTeam] = useState<'barca' | 'opp'>('barca');
@@ -631,6 +659,7 @@ export function MatchPage({ data }: { data: SiteData }) {
       <Hero m={match} crest={data.crest} venue={detail?.venue} />
 
 
+      {match.status !== 'scheduled' && highlights?.[match.id] && <HighlightsCard video={highlights[match.id]} />}
       {match.status === 'scheduled' && (detail?.preview?.lineups?.barca || detail?.preview?.lineups?.opp) && <ExpectedLineup lineups={detail.preview.lineups} opponent={match.opponent.name} />}
       {match.status === 'scheduled' && detail?.preview && <Preview p={detail.preview} match={match} crest={data.crest} matches={data.matches} table={tables?.find((t) => t.competition === match.competition && t.rows.length > 0)} />}
       {match.status === 'scheduled' && !detail?.preview && detail !== undefined && (

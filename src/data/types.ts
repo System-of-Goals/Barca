@@ -235,3 +235,6 @@ export interface Squad {
   // Which match the injured/suspended list comes from.
   unavailableSource?: { opponent?: string; date: string; upcoming: boolean };
 }
+
+// public/data/highlights.json: match id → the ONE YouTube highlights video found for it.
+export type Highlights = Record<string, { videoId: string; title: string }>;
