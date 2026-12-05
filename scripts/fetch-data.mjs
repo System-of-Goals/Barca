@@ -641,6 +641,49 @@ async function legendPhotos() {
   return out;
 }
 
+// ---------- Match highlights from the ONE YouTube channel ----------
+// The channel is found from the links on one.co.il; its public RSS feed (last 15 videos) is read on every
+// run, and a highlights video found for a played match is kept in public/data/highlights.json.
+const YT_HEADERS = { 'user-agent': 'Mozilla/5.0 (personal non-commercial fan site)', 'accept-language': 'he,en;q=0.8' };
+const YT_CHANNEL_ID = ''; // filled in once the log shows ONE's channel id
+async function oneChannelId() {
+  if (YT_CHANNEL_ID) return YT_CHANNEL_ID;
+  const home = await fetch('https://www.one.co.il/', { headers: YT_HEADERS }).then((r) => r.text());
+  const links = [...new Set(home.match(/youtube\.com\/(?:@[\w.-]+|channel\/UC[\w-]{22}|c\/[\w.-]+|user\/[\w.-]+)/g) ?? [])];
+  console.log(`highlights: youtube links on one.co.il: ${links.join(', ') || 'none'}`);
+  for (const l of links) {
+    const direct = l.match(/channel\/(UC[\w-]{22})/);
+    if (direct) return direct[1];
+    const page = await fetch(`https://www.${l}`, { headers: YT_HEADERS }).then((r) => r.text()).catch(() => '');
+    const id = page.match(/"(?:externalId|channelId)":"(UC[\w-]{22})"/)?.[1];
+    if (id) return id;
+  }
+  throw new Error('no channel found');
+}
+async function highlights(matches) {
+  const file = `${OUT_DIR}/highlights.json`;
+  const prev = await fetch(`${LIVE_IMG}data/highlights.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const out = { ...prev };
+  const channel = await oneChannelId();
+  const xml = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channel}`, { headers: YT_HEADERS }).then((r) => r.text());
+  const videos = [...xml.matchAll(/<entry>[\s\S]*?<yt:videoId>([\w-]+)<\/yt:videoId>[\s\S]*?<title>([^<]*)<\/title>[\s\S]*?<published>([^<]+)<\/published>/g)]
+    .map(([, id, title, published]) => ({ id, title: title.replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#39;/g, "'"), published }));
+  console.log(`highlights: channel ${channel}, ${videos.length} videos · barca: ${videos.filter((v) => /ברצלונה|בארסה|Barcelona|Barça/i.test(v.title)).map((v) => `${v.published.slice(0, 10)} ${v.title}`).join(' | ') || 'none'}`);
+  const words = (name) => name.split(/[\s-]+/).filter((w) => w.length >= 3);
+  for (const m of matches.filter((x) => x.status === 'finished' && !out[x.id])) {
+    const kick = Date.parse(m.kickoff);
+    const v = videos.find((x) => {
+      const t = Date.parse(x.published);
+      return t > kick && t - kick < 4 * 86400e3 && /ברצלונה|בארסה/.test(x.title) && words(m.opponent.name).some((w) => x.title.includes(w)) && /תקציר|שערי|highlights/i.test(x.title);
+    });
+    if (v) {
+      out[m.id] = { videoId: v.id, title: v.title };
+      console.log(`highlights: ${m.opponent.name} → ${v.title}`);
+    }
+  }
+  await writeFile(file, JSON.stringify(out));
+}
+
 // The squad, with each player's season (public/data/players.json).
 async function squadFile() {
   const res = await api(`squads/?competitors=${BARCA}`);
@@ -896,6 +939,12 @@ async function build() {
     console.warn(`legend photos: ${e.message}`);
   }
 
+  try {
+    await highlights(matches);
+  } catch (e) {
+    console.warn(`highlights: ${e.message}`);
+  }
+
   const tables = [];
   for (const [id, name] of competitions.filter(([, n]) => !isFriendly(n))) {
     try {
@@ -1016,7 +1065,7 @@ async function main() {
       // nothing published yet
     }
     // Keep every other published file, and the images and match pages it uses.
-    for (const f of ['tables.json', 'players.json', 'careers.json', 'legends.json', 'news.json']) await keepPublished(`data/${f}`);
+    for (const f of ['tables.json', 'players.json', 'careers.json', 'legends.json', 'news.json', 'highlights.json']) await keepPublished(`data/${f}`);
     for (const m of previous?.matches ?? []) if (m.status !== 'scheduled') await keepPublished(`data/matches/${m.id}.json`);
     const images = new Set(JSON.stringify(previous ?? {}).match(/img\/[\w.-]+\.(?:png|jpg)/g) ?? []);
     for (const img of images) await keepPublished(img);
