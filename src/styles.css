@@ -1315,3 +1315,42 @@ button.cal-day { cursor: pointer; color: #fff; font-weight: 800; }
 
 .cal-hl { position: absolute; top: -5px; left: -4px; width: 16px; height: 16px; border-radius: 50%; background: #dc1e28; color: #fff; font-size: 8px; display: grid; place-items: center; padding-left: 1px; z-index: 1; }
 .cal-hl-key { display: inline-grid; place-items: center; width: 12px; height: 12px; border-radius: 50%; background: #dc1e28; color: #fff; font-size: 6px; margin-inline-end: 4px; }
+
+/* ---------- Tables: personal awards (aw-) ---------- */
+.aw-av { width: 42px; height: 42px; border-radius: 50%; overflow: hidden; flex-shrink: 0; display: grid; place-items: center; font-weight: 900; background: linear-gradient(135deg, var(--blue), var(--garnet)); }
+.aw-av img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.aw-pod { display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin-top: 14px; }
+.aw-pd { display: flex; flex-direction: column; align-items: center; width: 96px; text-align: center; }
+.aw-pd .aw-av { border: 3px solid var(--c); font-size: 18px; }
+.aw-pd b { font-size: 12.5px; margin-top: 5px; }
+.aw-pd > span:not(.aw-av) { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.aw-pd .st { width: 100%; margin-top: 6px; border-radius: 12px 12px 4px 4px; background: linear-gradient(180deg, var(--c), rgba(255, 255, 255, 0.04)); display: flex; flex-direction: column; align-items: center; padding-top: 6px; color: #05070f; font-weight: 900; }
+.aw-pd .st em { font-style: normal; font-size: 20px; }
+.aw-pd .st small { font-size: 9px; }
+.aw-th, .aw-row { display: grid; grid-template-columns: 20px 34px minmax(0, 1fr) 40px 40px; align-items: center; gap: 8px; padding: 7px 4px; }
+.aw-th { padding: 12px 4px 2px; font-size: 10px; color: var(--muted); font-weight: 800; }
+.aw-th span:nth-child(n + 4) { text-align: center; }
+.aw-row { border-top: 1px solid rgba(255, 255, 255, 0.06); font-size: 12.5px; }
+.aw-row.me, .aw-ix.me { background: linear-gradient(90deg, rgba(30, 111, 217, 0.3), rgba(194, 24, 91, 0.3)); border-radius: 12px; border-top-color: transparent; }
+.aw-row .p, .aw-ix .p { color: var(--muted); font-weight: 900; text-align: center; font-size: 12px; }
+.aw-row .n { min-width: 0; }
+.aw-row .n b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aw-row .n span { font-size: 10px; color: var(--muted); }
+.aw-row .gl { text-align: center; font-weight: 800; }
+.aw-row .pt { text-align: center; font-weight: 900; color: var(--gold); font-size: 14px; }
+.aw-gap { text-align: center; color: var(--muted); font-size: 12px; }
+.aw-note { font-size: 11px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+.aw-hist { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.aw-hist span { font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 99px; background: rgba(245, 197, 24, 0.1); color: var(--gold); }
+.aw-badge { font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 99px; background: rgba(239, 68, 68, 0.15); color: #f87171; margin-inline-start: 6px; }
+.aw-ix { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 4px; border: 0; border-top: 1px solid rgba(255, 255, 255, 0.06); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.aw-ix.open { outline: 1px solid rgba(245, 197, 24, 0.45); border-radius: 14px; }
+.aw-ix .p { width: 18px; }
+.aw-ix .m { flex: 1; min-width: 0; }
+.aw-ix .m b { font-size: 13px; }
+.aw-ix .t { font-size: 10px; color: var(--muted); }
+.aw-ix .bar { height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--gold), var(--garnet)); margin-top: 4px; }
+.aw-ix .s { font-size: 20px; font-weight: 900; color: var(--gold); width: 36px; text-align: center; }
+.aw-br { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 4px 8px; padding-inline-start: 58px; }
+.aw-br span { font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.06); }
+.aw-how { margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.08); font-size: 11.5px; line-height: 1.6; color: #cfd6e6; }

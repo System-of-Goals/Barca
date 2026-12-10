@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from 'react';
+import { Awards } from './Awards';
 import { Link } from 'react-router-dom';
 import { User } from 'lucide-react';
 import type { CompetitionTables, Ranking, SiteData } from '../data/types';
@@ -198,7 +199,7 @@ export function Tables({ data }: { data: SiteData }) {
 
   // A competition with no table and no games this season (e.g. a cup we are not in yet) is hidden.
   const shown = tables.filter((x) => x.rows.length > 0 || data.matches.some((m) => m.competition === x.competition));
-  const t = shown[Math.min(comp, shown.length - 1)] ?? tables[0];
+  const t = shown[Math.min(Math.max(comp, 0), shown.length - 1)] ?? tables[0];
   // Same order as the robot (spec order first), across both lists.
   const order = ['שערים', 'בישולים', 'כרטיסים צהובים', 'כרטיסים אדומים', 'רשת נקייה', '365 מצטיינים'];
   const rankOf = (n: string) => (order.includes(n) ? order.indexOf(n) : order.length);
@@ -214,7 +215,10 @@ export function Tables({ data }: { data: SiteData }) {
         {shown.map((x, i) => (
           <button key={x.competition} className={i === comp ? 'chip active' : 'chip'} onClick={() => { setComp(i); setRank(0); setAllRanks(false); }}>{x.competition}</button>
         ))}
+        <button className={comp === -1 ? 'chip active' : 'chip'} onClick={() => setComp(-1)}>⭐ פרסים אישיים</button>
       </div>
+      {comp === -1 && <Awards />}
+      {comp !== -1 && (<>
       <div className="tabs">
         <button className={view === 'table' ? 'active' : ''} onClick={() => setView('table')}>{t.rows.length ? 'טבלה' : 'הדרך שלנו'}</button>
         <button className={view === 'rankings' ? 'active' : ''} onClick={() => setView('rankings')}>דירוגים</button>
@@ -261,6 +265,7 @@ export function Tables({ data }: { data: SiteData }) {
           <RankingList ranking={t.allRankings.find((r) => r.name === rankName)} title={`${rankName} · כל ${t.competition}`} />
         </>
       )}
+      </>)}
     </main>
   );
 }

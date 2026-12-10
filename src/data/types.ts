@@ -238,3 +238,30 @@ export interface Squad {
 
 // public/data/highlights.json: match id → the ONE YouTube highlights video found for it.
 export type Highlights = Record<string, { videoId: string; title: string }>;
+
+// public/data/awards.json: the Golden Shoe race and the site's own Ballon d'Or index.
+export interface AwardPlayer {
+  id: string;
+  name: string;
+  team?: string;
+  league: string;
+  flag: string;
+  photo?: string;
+  barca: boolean;
+  rank: number;
+  goals: number;
+  assists: number;
+  rating: number;
+  uclGoals: number;
+  uclAssists: number;
+  teamPos: number;
+  points?: number; // Golden Shoe
+  score?: number; // Ballon d'Or index, 0-100
+}
+export interface Awards {
+  updatedAt: string;
+  leagues: string[];
+  goldenShoe: AwardPlayer[];
+  goldenShoeBarca?: AwardPlayer;
+  ballon: AwardPlayer[];
+}
