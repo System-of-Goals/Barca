@@ -1354,3 +1354,33 @@ button.cal-day { cursor: pointer; color: #fff; font-weight: 800; }
 .aw-br { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 4px 8px; padding-inline-start: 58px; }
 .aw-br span { font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.06); }
 .aw-how { margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.08); font-size: 11.5px; line-height: 1.6; color: #cfd6e6; }
+
+/* ---------- Awards: past winners ---------- */
+.aw-tabs { margin: 10px 0 4px; }
+.aw-tabs button { padding: 8px 0; font-size: 12.5px; }
+.aw-sub { font-size: 11px; font-weight: 900; color: var(--gold); margin: 14px 2px 6px; }
+.aw-rec { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
+.aw-rec > div { flex-shrink: 0; width: 60px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; text-align: center; }
+.aw-rec .aw-av { position: relative; overflow: visible; width: 48px; height: 48px; border: 2px solid rgba(245, 197, 24, 0.8); font-size: 17px; }
+.aw-rec em { position: absolute; bottom: -4px; left: -4px; font-style: normal; font-size: 10px; font-weight: 900; background: var(--gold); color: #05070f; border-radius: 99px; padding: 0 5px; }
+.aw-cl { display: grid; grid-template-columns: 84px minmax(0, 1fr) 24px; align-items: center; gap: 8px; font-size: 12px; padding: 3px 0; }
+.aw-cl i { display: block; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.25); }
+.aw-cl.me { color: var(--gold); font-weight: 900; }
+.aw-cl.me i { background: linear-gradient(90deg, var(--gold), var(--garnet)); }
+.aw-cl b { text-align: center; }
+.aw-fl { display: flex; gap: 6px; margin: 12px 0 6px; }
+.aw-fl button { font: inherit; font-size: 11.5px; font-weight: 800; padding: 6px 12px; border-radius: 99px; background: rgba(255, 255, 255, 0.055); border: 1px solid rgba(255, 255, 255, 0.09); color: inherit; cursor: pointer; }
+.aw-fl button.on { background: rgba(245, 197, 24, 0.14); border-color: rgba(245, 197, 24, 0.45); color: var(--gold); }
+.aw-pw { display: grid; grid-template-columns: 40px 32px minmax(0, 1fr); align-items: center; gap: 8px; padding: 6px 4px; border-top: 1px solid rgba(255, 255, 255, 0.06); font-size: 12.5px; }
+.aw-pw.wg { grid-template-columns: 40px 32px minmax(0, 1fr) 34px; }
+.aw-pw .y { font-weight: 900; color: var(--gold); text-align: right; }
+.aw-pw .aw-av { width: 32px; height: 32px; font-size: 12px; }
+.aw-pw .n { min-width: 0; }
+.aw-pw .n b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aw-pw .n span { font-size: 10px; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aw-pw .gl { text-align: center; font-weight: 900; }
+.aw-pw.me { background: linear-gradient(90deg, rgba(30, 111, 217, 0.3), rgba(194, 24, 91, 0.3)); border-radius: 12px; border-top-color: transparent; }
+.aw-pw.q .aw-av { background: rgba(255, 255, 255, 0.08); color: var(--muted); }
+.aw-pw.q .n b { color: var(--muted); font-weight: 700; }
+.aw-pwh { border-top: 0; padding: 4px 4px 2px; font-size: 10px; color: var(--muted); font-weight: 800; }
+.aw-pwh span:last-child { text-align: center; }
