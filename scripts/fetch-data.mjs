@@ -697,6 +697,81 @@ async function highlights(matches) {
   await writeFile(file, JSON.stringify(out));
 }
 
+// ---------- Personal awards: the European Golden Shoe race and the site's Ballon d'Or index ----------
+// Written to public/data/awards.json. Golden Shoe: league goals in the five big leagues × 2 (UEFA's
+// coefficient for them). The Ballon d'Or index is the site's own score, not France Football's ranking.
+const BIG_LEAGUES = [
+  { id: 11, flag: '🇪🇸' }, { id: 7, flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿' }, { id: 17, flag: '🇮🇹' }, { id: 25, flag: '🇩🇪' }, { id: 35, flag: '🇫🇷' },
+];
+const UCL_ID = 572;
+async function statTables(compId) {
+  let st = await api(`stats/?competitions=${compId}`).catch(() => undefined);
+  if (!st?.stats?.athletesStats?.tables?.length) {
+    await new Promise((r) => setTimeout(r, 2000));
+    st = await api(`stats/?competitions=${compId}`).catch(() => undefined);
+  }
+  const tables = new Map();
+  for (const t of st?.stats?.athletesStats?.tables ?? []) {
+    tables.set(t.name, (t.rows ?? []).map((row) => ({
+      id: row.entity.id,
+      name: row.entity.shortName || row.entity.name,
+      imageVersion: row.entity.imageVersion,
+      teamId: row.entity.competitorId,
+      team: st.competitors?.find((c) => c.id === row.entity.competitorId)?.name,
+      value: parseFloat(String(row.stats?.[0]?.value ?? '0').replace(',', '.')) || 0,
+    })));
+  }
+  return { name: st?.competitions?.find((c) => c.id === compId)?.name ?? st?.competitions?.[0]?.name, tables };
+}
+async function awards() {
+  const players = new Map(); // athlete id → everything we know about them
+  const get = (r, league) => {
+    if (!players.has(r.id)) players.set(r.id, { id: r.id, name: r.name, imageVersion: r.imageVersion, teamId: r.teamId, team: r.team, league: league.name, flag: league.flag, goals: 0, assists: 0, rating: 0, uclGoals: 0, uclAssists: 0, teamPos: 0 });
+    return players.get(r.id);
+  };
+  const leagues = [];
+  for (const l of BIG_LEAGUES) {
+    const { name, tables } = await statTables(l.id);
+    const league = { ...l, name: name ?? String(l.id) };
+    leagues.push(league.name);
+    console.log(`awards: ${l.id} = ${name} · tables: ${[...tables.keys()].join(', ')} · rows: ${[...tables.values()].map((t) => t.length).join('/')}`);
+    for (const r of tables.get('שערים') ?? []) get(r, league).goals = r.value;
+    for (const r of tables.get('בישולים') ?? []) get(r, league).assists = r.value;
+    const ratingTable = [...tables.entries()].find(([n]) => /מצטיינ|ציון|דירוג/.test(n))?.[1] ?? [];
+    for (const r of ratingTable) if (r.value > 4 && r.value <= 10) get(r, league).rating = r.value;
+    // The team's place in its league.
+    const s = await api(`standings/?competitions=${l.id}`).catch(() => ({}));
+    const pos = new Map((s.standings?.[0]?.rows ?? []).map((row) => [row.competitor.id, row.position]));
+    for (const p of players.values()) if (p.league === league.name && pos.has(p.teamId)) p.teamPos = pos.get(p.teamId);
+  }
+  const ucl = await statTables(UCL_ID);
+  console.log(`awards: ucl = ${ucl.name} · tables: ${[...ucl.tables.keys()].join(', ')}`);
+  for (const r of ucl.tables.get('שערים') ?? []) if (players.has(r.id)) players.get(r.id).uclGoals = r.value;
+  for (const r of ucl.tables.get('בישולים') ?? []) if (players.has(r.id)) players.get(r.id).uclAssists = r.value;
+
+  const all = [...players.values()];
+  const withPhoto = async (p) => ({ ...p, barca: p.teamId === BARCA, photo: await saveImage('Athletes', p.id, p.imageVersion), id: String(p.id), imageVersion: undefined, teamId: undefined });
+
+  const shoe = all.filter((p) => p.goals > 0).sort((a, b) => b.goals - a.goals || b.assists - a.assists);
+  const shoeTop = shoe.slice(0, 10);
+  const shoeBarca = shoe.findIndex((p) => p.teamId === BARCA);
+
+  const teamBonus = (pos) => ({ 1: 12, 2: 8, 3: 6, 4: 4 })[pos] ?? 0;
+  const raw = (p) => p.goals * 4 + p.assists * 3 + p.uclGoals * 3 + p.uclAssists * 2 + (p.rating ? Math.max(0, p.rating - 6.5) * 15 : 0) + teamBonus(p.teamPos);
+  const ranked = all.map((p) => ({ ...p, raw: raw(p) })).sort((a, b) => b.raw - a.raw).slice(0, 15);
+  const top = ranked[0]?.raw || 1;
+
+  const out = {
+    updatedAt: new Date().toISOString(),
+    leagues,
+    goldenShoe: await Promise.all(shoeTop.map(async (p, i) => ({ ...(await withPhoto(p)), rank: i + 1, points: p.goals * 2 }))),
+    goldenShoeBarca: shoeBarca >= 10 ? { ...(await withPhoto(shoe[shoeBarca])), rank: shoeBarca + 1, points: shoe[shoeBarca].goals * 2 } : undefined,
+    ballon: await Promise.all(ranked.map(async (p, i) => ({ ...(await withPhoto(p)), rank: i + 1, score: Math.round((p.raw / top) * 100), raw: undefined }))),
+  };
+  console.log(`awards: shoe ${out.goldenShoe.map((p) => `${p.name} ${p.goals}`).slice(0, 5).join(', ')} · ballon ${out.ballon.map((p) => `${p.name} ${p.score}`).slice(0, 5).join(', ')}`);
+  await writeFile(`${OUT_DIR}/awards.json`, JSON.stringify(out));
+}
+
 // The squad, with each player's season (public/data/players.json).
 async function squadFile() {
   const res = await api(`squads/?competitors=${BARCA}`);
@@ -953,6 +1028,12 @@ async function build() {
   }
 
   try {
+    await awards();
+  } catch (e) {
+    console.warn(`awards: ${e.message}`);
+  }
+
+  try {
     await highlights(matches);
   } catch (e) {
     console.warn(`highlights: ${e.message}`);
@@ -1078,7 +1159,7 @@ async function main() {
       // nothing published yet
     }
     // Keep every other published file, and the images and match pages it uses.
-    for (const f of ['tables.json', 'players.json', 'careers.json', 'legends.json', 'news.json', 'highlights.json']) await keepPublished(`data/${f}`);
+    for (const f of ['tables.json', 'players.json', 'careers.json', 'legends.json', 'news.json', 'highlights.json', 'awards.json']) await keepPublished(`data/${f}`);
     for (const m of previous?.matches ?? []) if (m.status !== 'scheduled') await keepPublished(`data/matches/${m.id}.json`);
     const images = new Set(JSON.stringify(previous ?? {}).match(/img\/[\w.-]+\.(?:png|jpg)/g) ?? []);
     for (const img of images) await keepPublished(img);
