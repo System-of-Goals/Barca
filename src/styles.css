@@ -1384,3 +1384,22 @@ button.cal-day { cursor: pointer; color: #fff; font-weight: 800; }
 .aw-pw.q .n b { color: var(--muted); font-weight: 700; }
 .aw-pwh { border-top: 0; padding: 4px 4px 2px; font-size: 10px; color: var(--muted); font-weight: 800; }
 .aw-pwh span:last-child { text-align: center; }
+
+/* ---------- Calendar: background per competition ---------- */
+.cal-day.cmp { border-width: 1.5px; }
+.cal-day.ucl { background: radial-gradient(circle at 20% 25%, rgba(255, 255, 255, 0.55) 0 1px, transparent 1.5px), radial-gradient(circle at 75% 15%, rgba(255, 255, 255, 0.4) 0 1px, transparent 1.5px), radial-gradient(circle at 60% 80%, rgba(255, 255, 255, 0.35) 0 1px, transparent 1.5px), radial-gradient(circle at 15% 70%, rgba(255, 255, 255, 0.3) 0 0.8px, transparent 1.3px), linear-gradient(160deg, #0b1d5c, #071033 70%); }
+.cal-day.copa { background: linear-gradient(160deg, rgba(170, 21, 27, 0.85), rgba(110, 10, 20, 0.9) 55%, rgba(241, 191, 0, 0.55)); }
+.cal-day.super { background: linear-gradient(160deg, #3b1e6e, #1b1236 60%, rgba(200, 210, 230, 0.35)); }
+.cal-day.cmp.win { border-color: #4ade80; }
+.cal-day.cmp.draw { border-color: #94a3b8; }
+.cal-day.cmp.loss { border-color: #f87171; }
+.cal-day.cmp.next, .cal-day.cmp.live { border-color: var(--gold); }
+.cal-cmp { position: absolute; top: 3px; left: 4px; font-size: 10px; line-height: 1; }
+.cal-hl ~ .cal-cmp { top: 14px; left: 3px; }
+.cal-legend i.cmp { width: 14px; height: 14px; border-radius: 4px; }
+.cal-legend i.cmp.ucl { background: linear-gradient(160deg, #0b1d5c, #071033); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); }
+.cal-legend i.cmp.copa { background: linear-gradient(160deg, #aa151b, #6e0a14 55%, #f1bf00); }
+.cal-legend i.cmp.super { background: linear-gradient(160deg, #3b1e6e, #1b1236 60%, #c8d2e6); }
+.cal-legend i.cmp-liga { width: 14px; height: 14px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); }
+.cal-legend.res i { background: none !important; border: 2px solid; width: 12px; height: 12px; box-sizing: border-box; }
+.cal-legend.res i.win { border-color: #4ade80; } .cal-legend.res i.draw { border-color: #94a3b8; } .cal-legend.res i.loss { border-color: #f87171; } .cal-legend.res i.next { border-color: var(--gold); }

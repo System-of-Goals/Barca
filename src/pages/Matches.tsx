@@ -19,6 +19,14 @@ const Crest = ({ m, size }: { m: Match; size?: number }) => {
   return src ? <img className="mr-crest" style={size ? { width: size, height: size } : undefined} src={src} alt="" /> : <span className="mr-crest crest-ph" />;
 };
 
+// Calendar background per competition (league days keep the plain look).
+const COMPS = [
+  { re: /אלופות/, cls: 'ucl', icon: '⭐', label: 'ליגת האלופות' },
+  { re: /גביע המלך/, cls: 'copa', icon: '👑', label: 'גביע המלך' },
+  { re: /סופר/, cls: 'super', icon: '🏆', label: 'סופר קאפ' },
+];
+const compStyle = (name: string) => COMPS.find((c) => c.re.test(name));
+
 function Calendar({ matches, initialMonth, highlights }: { matches: Match[]; initialMonth: string; highlights?: Highlights | null }) {
   const months = [...new Set(matches.map((m) => monthKey(m.kickoff)))].sort();
   const [month, setMonth] = useState(initialMonth);
@@ -28,6 +36,7 @@ function Calendar({ matches, initialMonth, highlights }: { matches: Match[]; ini
   const firstDow = new Date(Date.UTC(y, mo - 1, 1)).getUTCDay(); // 0 = Sunday
   const daysIn = new Date(Date.UTC(y, mo, 0)).getUTCDate();
   const byDay = new Map(matches.map((m) => [dayKey(m.kickoff), m]));
+  const usedComps = COMPS.filter((c) => matches.some((m) => c.re.test(m.competition)));
   const today = dayKey(new Date().toISOString());
   const cells: (number | null)[] = [...Array(firstDow).fill(null), ...Array.from({ length: daysIn }, (_, i) => i + 1)];
   return (
@@ -44,11 +53,13 @@ function Calendar({ matches, initialMonth, highlights }: { matches: Match[]; ini
           const key = `${month}-${String(d).padStart(2, '0')}`;
           const m = byDay.get(key);
           const o = m && outcome(m);
-          const cls = ['cal-day', m ? `has ${o ?? (m.status === 'live' ? 'live' : 'next')}` : '', key === today ? 'today' : ''].join(' ');
+          const comp = m && compStyle(m.competition);
+          const cls = ['cal-day', m ? `has ${o ?? (m.status === 'live' ? 'live' : 'next')}` : '', comp ? `cmp ${comp.cls}` : '', key === today ? 'today' : ''].join(' ');
           return m ? (
             <Link key={key} to={`/matches/${m.id}`} className={cls} aria-label={`${m.opponent.name} · ${formatDate(m.kickoff)}`}>
               {highlights?.[m.id] && <span className="cal-hl" aria-label="יש תקציר">▶</span>}
               <span className="cal-num">{d}</span>
+              {comp && <span className="cal-cmp" aria-hidden>{comp.icon}</span>}
               <Crest m={m} size={22} />
               <span className="cal-sc" dir="ltr">{o || m.status === 'live' ? `${m.opponentGoals ?? 0}–${m.barcaGoals ?? 0}` : formatTime(m.kickoff)}</span>
             </Link>
@@ -57,7 +68,13 @@ function Calendar({ matches, initialMonth, highlights }: { matches: Match[]; ini
           );
         })}
       </div>
-      <div className="cal-legend">
+      {usedComps.length > 0 && (
+        <div className="cal-legend">
+          {usedComps.map((c) => <span key={c.cls}><i className={`cmp ${c.cls}`} />{c.label}</span>)}
+          <span><i className="cmp-liga" />לה ליגה</span>
+        </div>
+      )}
+      <div className="cal-legend res">
         <span><i className="win" />ניצחון</span><span><i className="draw" />תיקו</span><span><i className="loss" />הפסד</span><span><i className="next" />משחק קרוב</span>{highlights && Object.keys(highlights).length > 0 && <span><b className="cal-hl-key">▶</b>תקציר</span>}
       </div>
       <div className="small" style={{ textAlign: 'center', marginTop: 10 }}>לחיצה על יום עם משחק פותחת את דף המשחק</div>
