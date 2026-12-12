@@ -949,7 +949,7 @@ async function build() {
   } catch (e) {
     console.log(`missing-match check failed: ${e.message}`);
   }
-  for (const g of unique.filter((x) => Date.now() - new Date(x.startTime).getTime() < 5 * 864e5)) {
+  for (const g of unique.filter((x) => Math.abs(Date.now() - new Date(x.startTime).getTime()) < 3 * 864e5)) {
     console.log(`recent match ${g.id}: ${g.homeCompetitor?.name} - ${g.awayCompetitor?.name} status ${g.statusGroup} ${g.statusText ?? ''}`);
   }
   const matches = [];
