@@ -931,6 +931,27 @@ async function build() {
   const start = seasonStart();
   const games = [...(results.games ?? []), ...(fixtures.games ?? [])].filter((g) => new Date(g.startTime) >= start);
   const unique = [...new Map(games.map((g) => [g.id, g])).values()];
+  // Right after full time a match can be missing from both feeds (gone from
+  // fixtures, not yet in results). Re-fetch any match from the last published
+  // data or the "current" feed that is missing now, so it never disappears.
+  try {
+    const cur = await api(`games/current/?competitors=${BARCA}`).catch(() => ({}));
+    for (const g of cur.games ?? []) {
+      if (new Date(g.startTime) >= start && !unique.some((x) => x.id === g.id)) { unique.push(g); console.log(`match from current feed: ${g.id} (${g.statusGroup})`); }
+    }
+    const prevSite = await fetch(`${LIVE_IMG}data/site.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const recent = Date.now() - 7 * 864e5;
+    for (const m of prevSite?.matches ?? []) {
+      if (unique.some((x) => String(x.id) === m.id) || new Date(m.kickoff).getTime() < recent) continue;
+      const d = await api(`game/?gameId=${m.id}`).catch(() => null);
+      if (d?.game?.homeCompetitor) { unique.push(d.game); console.log(`match kept from last run: ${m.id} (${d.game.statusGroup})`); }
+    }
+  } catch (e) {
+    console.log(`missing-match check failed: ${e.message}`);
+  }
+  for (const g of unique.filter((x) => Date.now() - new Date(x.startTime).getTime() < 5 * 864e5)) {
+    console.log(`recent match ${g.id}: ${g.homeCompetitor?.name} - ${g.awayCompetitor?.name} status ${g.statusGroup} ${g.statusText ?? ''}`);
+  }
   const matches = [];
   for (const g of unique) matches.push(await toMatch(g));
   if (!matches.length) throw new Error('no matches this season');
