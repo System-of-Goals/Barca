@@ -1547,3 +1547,11 @@ button.cal-day { cursor: pointer; color: #fff; font-weight: 800; }
 .bd-eq span { font-size: 10px; color: var(--muted); }
 .bd-eq b { font-size: 18px; font-weight: 900; }
 .bd-eq em { font-style: normal; font-weight: 900; color: var(--muted); }
+
+/* Budget: topic buttons */
+.bd-topics { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -14px 2px; padding: 8px 14px; background: linear-gradient(180deg, rgba(5, 7, 15, 0.96) 70%, rgba(5, 7, 15, 0)); }
+.bd-topics::-webkit-scrollbar { display: none; }
+.bd-topics button { flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.05); color: #cfd6e6; font: inherit; font-size: 13px; font-weight: 800; padding: 8px 14px; border-radius: 99px; cursor: pointer; white-space: nowrap; }
+.bd-topics button.on { background: linear-gradient(135deg, var(--blue), var(--garnet)); border-color: transparent; color: #fff; box-shadow: 0 6px 16px rgba(194, 24, 91, 0.3); }
+.bd-docs { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; font-size: 11px; color: var(--muted); margin: 4px 0 10px; }
+.bd-docs a { color: #8E97B0; }

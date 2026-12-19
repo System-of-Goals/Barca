@@ -57,7 +57,7 @@ function Term({ word, children }: { word: string; children: ReactNode }) {
 const Src = ({ children }: { children: ReactNode }) => <div className="bd-src">מקור: {children}</div>;
 const Doc = ({ d }: { d: { name: string; url: string } }) => <a href={d.url} target="_blank" rel="noreferrer">{d.name} ↗</a>;
 
-function Finances() {
+function Finances({ topic }: { topic: string }) {
   const [openIncome, setOpenIncome] = useState<number>();
   const incomeMax = Math.max(...income.map((i) => i.now));
   const spendTotal = spending.reduce((s, x) => s + x.now, 0);
@@ -66,6 +66,8 @@ function Finances() {
 
   return (
     <>
+      {topic === 'summary' && (
+        <>
       <section className="card bd-hero">
         <div className="bd-q"><i />בקצרה · מעודכן ל-{updated}</div>
         <h2 className="bd-t">מתאוששת – אבל עוד לא יציבה</h2>
@@ -84,6 +86,35 @@ function Finances() {
         </div>
       </section>
 
+      <Card q="הציון שלנו" title="המצב הכלכלי במבט אחד">
+        <div className="bd-grades">
+          {grades.map((g) => <div key={g.area} className={g.tone}><span>{g.area}</span><b>{g.grade}</b></div>)}
+        </div>
+      </Card>
+
+      <section className="card bd-hero bd-verdict">
+        <div className="bd-q"><i />השורה התחתונה</div>
+        <h2 className="bd-t">טוב יותר משנות המשבר – עדיין לא בריא</h2>
+        <ol>
+          <li><b>יודעים להכניס כסף.</b> המסחר חזק, המותג מושך חסויות והחזרה לקאמפ נואו מוסיפה הכנסות.</li>
+          <li><b>החובות הם הבעיה.</b> החוב נטו עלה, ועליו נוסף מימון כבד של האצטדיון – המשבר עוד לא נגמר.</li>
+          <li><b>אין מרווח ביטחון.</b> רווח של מיליון על 1.195 מיליארד לא מגן מפני עיכובים או חריגות.</li>
+        </ol>
+        <div className="bd-ask"><b>מה לבדוק בדוח הבא?</b><span>האם התזרים חיובי, האם החוב נטו ירד, והאם הרווח השתפר בלי חוב חדש.</span></div>
+      </section>
+
+      <Card q="לאן זה הולך?" title={`היעד של המועדון ל-${target.season}`}>
+        <div className="bd-tiles two">
+          <div><span>הכנסות בשנה – לפחות</span><b className="bd-g"><E m={target.revenue} /></b></div>
+          <div><span>רווח תפעולי (EBITDA) – לפחות</span><b className="bd-g"><E m={target.ebitda} /></b></div>
+        </div>
+        <div className="bd-p small">תלוי בהשלמת האצטדיון, מכירת ה-VIP, צמיחה מסחרית, הצלחה על המגרש, שליטה בשכר ועמידה בהחזרי החוב.</div>
+      </Card>
+
+        </>
+      )}
+      {topic === 'income' && (
+        <>
       <Card q="מאיפה הכסף מגיע?" title={<>תקציב 2026/27: <E m={1195} /></>}>
         <div className="bd-legend"><span><i className="now" />2026/27 תקציב</span><span><i className="before" />2025/26 בפועל</span></div>
         {income.map((x, i) => (
@@ -104,6 +135,32 @@ function Finances() {
         <Src><Doc d={docs.budget} /></Src>
       </Card>
 
+      <Card q="ההכנסות גדלות?" title="כן – כמעט €200M בשנתיים">
+        <div className="bd-bars">
+          {revenueBySeason.map((r, i) => (
+            <div key={r.season} className={`col${r.budget ? ' bud' : ''}`}>
+              {i > 0 && <em><bdi dir="ltr">+{(((r.revenue - revenueBySeason[i - 1].revenue) / revenueBySeason[i - 1].revenue) * 100).toFixed(1)}%</bdi></em>}
+              <b><E m={r.revenue} /></b>
+              <i style={{ height: `${(r.revenue / revMax) * 110}px` }} />
+              <span>{r.season}{r.budget ? ' · תקציב' : ''}</span>
+            </div>
+          ))}
+        </div>
+        <div className="bd-eras">
+          {eras.map((e) => (
+            <div key={e.years} className={e.tone}>
+              <span className="bd-y"><bdi dir="ltr">{e.years}</bdi></span>
+              <span><b>{e.title}</b> – {e.text}</span>
+            </div>
+          ))}
+        </div>
+        <div className="bd-hint">העמודה המקווקוות היא תחזית, לא תוצאה</div>
+      </Card>
+
+        </>
+      )}
+      {topic === 'costs' && (
+        <>
       <Card q="לאן הכסף הולך?" title={<>הוצאות 2026/27: <E m={spendTotal} /></>}>
         <div className="bd-stack">
           {spending.map((x, i) => <i key={x.name} className={`s${i}`} style={{ width: `${(x.now / spendTotal) * 100}%` }} />)}
@@ -151,28 +208,10 @@ function Finances() {
         <Src><Doc d={docs.accounts} /></Src>
       </Card>
 
-      <Card q="ההכנסות גדלות?" title="כן – כמעט €200M בשנתיים">
-        <div className="bd-bars">
-          {revenueBySeason.map((r, i) => (
-            <div key={r.season} className={`col${r.budget ? ' bud' : ''}`}>
-              {i > 0 && <em><bdi dir="ltr">+{(((r.revenue - revenueBySeason[i - 1].revenue) / revenueBySeason[i - 1].revenue) * 100).toFixed(1)}%</bdi></em>}
-              <b><E m={r.revenue} /></b>
-              <i style={{ height: `${(r.revenue / revMax) * 110}px` }} />
-              <span>{r.season}{r.budget ? ' · תקציב' : ''}</span>
-            </div>
-          ))}
-        </div>
-        <div className="bd-eras">
-          {eras.map((e) => (
-            <div key={e.years} className={e.tone}>
-              <span className="bd-y"><bdi dir="ltr">{e.years}</bdi></span>
-              <span><b>{e.title}</b> – {e.text}</span>
-            </div>
-          ))}
-        </div>
-        <div className="bd-hint">העמודה המקווקוות היא תחזית, לא תוצאה</div>
-      </Card>
-
+        </>
+      )}
+      {topic === 'debt' && (
+        <>
       <Card q="כמה חובות יש?" title="החוב נטו עלה ב-29% בשנה" cls="bd-debt">
         <div className="bd-big"><E m={606.6} /> <small>חוב נטו לפי לה ליגה · 30/06/2026</small></div>
         <div className="bd-dtable">
@@ -205,6 +244,10 @@ function Finances() {
         <Src><Doc d={docs.accounts} /> · {debt.wideSource}</Src>
       </Card>
 
+        </>
+      )}
+      {topic === 'stadium' && (
+        <>
       <Card q="קאמפ נואו – השקעה או נטל?" title="השיפוץ התייקר ב-€510M">
         <div className="bd-list">
           {stadium.funding.map((f) => <div key={f.label}><span>{f.label}</span><b><E m={f.v} /></b></div>)}
@@ -220,6 +263,10 @@ function Finances() {
         <Mean tone="mid">בטווח הארוך זה יכול להשתלם, אבל העיכובים וההלוואות הנוספות מראים שהתוכנית המקורית הייתה אופטימית. כל שנה בלי אצטדיון מלא מקשה להוריד חובות. חלק מההכנסות העתידיות של האצטדיון כבר שמורות לנושים.</Mean>
       </Card>
 
+        </>
+      )}
+      {topic === 'cap' && (
+        <>
       <Card q="אפשר לקנות שחקנים?" title="תקרת הסגל של לה ליגה">
         <div className="bd-big"><E m={cap.limit} /> <small>מותר ל-2026/27</small></div>
         <div className="bd-meter"><i style={{ width: `${(cap.before / cap.limit) * 100}%` }} /><span>אחרי חלון החורף הקודם: כ-<E m={cap.before} /></span></div>
@@ -227,43 +274,12 @@ function Finances() {
         <Src><Doc d={docs.cap} /></Src>
       </Card>
 
-      <Card q="לאן זה הולך?" title={`היעד של המועדון ל-${target.season}`}>
-        <div className="bd-tiles two">
-          <div><span>הכנסות בשנה – לפחות</span><b className="bd-g"><E m={target.revenue} /></b></div>
-          <div><span>רווח תפעולי (EBITDA) – לפחות</span><b className="bd-g"><E m={target.ebitda} /></b></div>
-        </div>
-        <div className="bd-p small">תלוי בהשלמת האצטדיון, מכירת ה-VIP, צמיחה מסחרית, הצלחה על המגרש, שליטה בשכר ועמידה בהחזרי החוב.</div>
-      </Card>
-
-      <Card q="הציון שלנו" title="המצב הכלכלי במבט אחד">
-        <div className="bd-grades">
-          {grades.map((g) => <div key={g.area} className={g.tone}><span>{g.area}</span><b>{g.grade}</b></div>)}
-        </div>
-      </Card>
-
-      <section className="card bd-hero bd-verdict">
-        <div className="bd-q"><i />השורה התחתונה</div>
-        <h2 className="bd-t">טוב יותר משנות המשבר – עדיין לא בריא</h2>
-        <ol>
-          <li><b>יודעים להכניס כסף.</b> המסחר חזק, המותג מושך חסויות והחזרה לקאמפ נואו מוסיפה הכנסות.</li>
-          <li><b>החובות הם הבעיה.</b> החוב נטו עלה, ועליו נוסף מימון כבד של האצטדיון – המשבר עוד לא נגמר.</li>
-          <li><b>אין מרווח ביטחון.</b> רווח של מיליון על 1.195 מיליארד לא מגן מפני עיכובים או חריגות.</li>
-        </ol>
-        <div className="bd-ask"><b>מה לבדוק בדוח הבא?</b><span>האם התזרים חיובי, האם החוב נטו ירד, והאם הרווח השתפר בלי חוב חדש.</span></div>
-      </section>
-
-      <section className="card bd-card">
-        <div className="bd-q"><i />המסמכים הרשמיים</div>
-        {[docs.accounts, docs.budget, docs.cap].map((d) => (
-          <a key={d.url} className="bd-doc" href={d.url} target="_blank" rel="noreferrer">
-            <span>📄</span><span><b>{d.name}</b><em>{d.about}</em></span><span>↗</span>
-          </a>
-        ))}
-        <div className="bd-hint">הנתונים המבוקרים נכונים ל-30/06/2026; התקציב לעונה יולי 2026–יוני 2027; הערכות החוב החיצוניות מנובמבר 2026.</div>
-      </section>
+        </>
+      )}
     </>
   );
 }
+
 
 function Wages({ rate }: { rate?: number }) {
   const squad = useJson<Squad>('players.json');
@@ -349,17 +365,45 @@ function Wages({ rate }: { rate?: number }) {
   );
 }
 
+const TOPICS = [
+  { id: 'summary', label: '📋 סיכום' },
+  { id: 'income', label: '💶 הכנסות' },
+  { id: 'costs', label: '📉 הוצאות ורווח' },
+  { id: 'debt', label: '🏦 חובות' },
+  { id: 'stadium', label: '🏟️ קאמפ נואו' },
+  { id: 'wages', label: '👕 שכר' },
+];
+
 export function Budget({ data }: { data: SiteData }) {
-  const [tab, setTab] = useState<'fin' | 'wages'>('fin');
+  const [topic, setTopic] = useState('summary');
+  const pick = (id: string) => {
+    setTopic(id);
+    document.getElementById(`bd-t-${id}`)?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    window.scrollTo({ top: 0 });
+  };
   return (
     <main className="page">
       <h1 className="page-title">💰 תקציב המועדון</h1>
-      <div className="tabs bd-tabs">
-        <button className={tab === 'fin' ? 'active' : ''} onClick={() => setTab('fin')}>💰 כספי המועדון</button>
-        <button className={tab === 'wages' ? 'active' : ''} onClick={() => setTab('wages')}>👕 שכר שחקנים</button>
+      <div className="bd-topics">
+        {TOPICS.map((t) => (
+          <button key={t.id} id={`bd-t-${t.id}`} className={topic === t.id ? 'on' : ''} onClick={() => pick(t.id)}>{t.label}</button>
+        ))}
       </div>
-      {tab === 'fin' ? <Finances /> : <Wages rate={data.eurIls} />}
-      {data.eurIls && <div className="small" style={{ textAlign: 'center' }}>כל הסכומים באירו · €1 = ₪{data.eurIls.toFixed(2)}</div>}
+      {topic === 'wages' ? (
+        <>
+          <Wages rate={data.eurIls} />
+          <Finances topic="cap" />
+        </>
+      ) : (
+        <Finances topic={topic} />
+      )}
+      <div className="bd-docs">
+        <span>📄 המסמכים הרשמיים:</span>
+        {[docs.accounts, docs.budget, docs.cap].map((d) => <a key={d.url} href={d.url} target="_blank" rel="noreferrer">{d.name} ↗</a>)}
+      </div>
+      <div className="small" style={{ textAlign: 'center' }}>
+        מעודכן ל-{updated} · כל הסכומים באירו{data.eurIls ? ` · €1 = ₪${data.eurIls.toFixed(2)}` : ''}
+      </div>
     </main>
   );
 }
