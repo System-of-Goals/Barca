@@ -1403,3 +1403,13 @@ button.cal-day { cursor: pointer; color: #fff; font-weight: 800; }
 .cal-legend i.cmp-liga { width: 14px; height: 14px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); }
 .cal-legend.res i { background: none !important; border: 2px solid; width: 12px; height: 12px; box-sizing: border-box; }
 .cal-legend.res i.win { border-color: #4ade80; } .cal-legend.res i.draw { border-color: #94a3b8; } .cal-legend.res i.loss { border-color: #f87171; } .cal-legend.res i.next { border-color: var(--gold); }
+
+/* ---------- Lineup pitch: even rows, nothing overlaps ---------- */
+.pitch.pitch-rows { aspect-ratio: auto; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; padding: 18px 6px 14px; }
+.pitch-rows .pitch-lines { inset: 10px; }
+.pitch-row { position: relative; display: flex; direction: ltr; justify-content: space-evenly; align-items: flex-start; }
+.pitch-slot { display: flex; flex-direction: column; align-items: center; width: 62px; padding-top: 24px; }
+.pitch-slot .pitch-name { max-width: 62px; margin-top: 3px; font-size: 11px; line-height: 1.25; }
+.pitch-rt { height: 17px; margin-top: 2px; display: flex; align-items: center; }
+.pitch-rt .rating { margin: 0; font-size: 10.5px; }
+.pitch-slot.tappable:active .pm-wrap { transform: scale(0.96); }

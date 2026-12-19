@@ -258,21 +258,33 @@ function Pitch({ lineup, events, squad }: { lineup: Lineup; events: MatchEvent[]
     const i = clickable.indexOf(p);
     if (i >= 0) setOpen(i);
   };
+  // Rows from attack (top) to goalkeeper (bottom): players whose line values are
+  // close share a row, and each row is spread evenly so the shape is symmetric.
+  const rows: LineupPlayer[][] = [];
+  for (const p of [...starters].sort((a, b) => b.line! - a.line!)) {
+    const last = rows[rows.length - 1];
+    if (last && Math.abs(last[0].line! - p.line!) < 8) last.push(p);
+    else rows.push([p]);
+  }
+  rows.forEach((r) => r.sort((a, b) => a.side! - b.side!));
   const any = [...marks.values()].some((m) => m.goals.length || m.assists || m.yellow || m.red || m.off);
   return (
     <>
-      <div className="pitch">
+      <div className="pitch pitch-rows">
         <div className="pitch-lines" />
-        {starters.map((p) => (
-          <div
-            key={p.id}
-            className={`pitch-player${p.stats?.length ? ' tappable' : ''}`}
-            style={{ bottom: `${6 + (p.line! / 100) * 75}%`, left: `${10 + (p.side! / 100) * 80}%` }}
-            onClick={() => openFor(p)}
-          >
-            <Avatar p={p} marks={marks.get(p.name)} />
-            <span className="pitch-name">{p.name}</span>
-            <Rating r={p.rating} />
+        {rows.map((row, ri) => (
+          <div key={ri} className="pitch-row">
+            {row.map((p) => (
+              <div
+                key={p.id}
+                className={`pitch-slot${p.stats?.length ? ' tappable' : ''}`}
+                onClick={() => openFor(p)}
+              >
+                <Avatar p={p} marks={marks.get(p.name)} />
+                <span className="pitch-name">{p.name}</span>
+                <span className="pitch-rt">{p.rating ? <Rating r={p.rating} /> : null}</span>
+              </div>
+            ))}
           </div>
         ))}
       </div>
