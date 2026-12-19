@@ -6,6 +6,7 @@ import { MatchPage } from './pages/MatchPage';
 import { Tables } from './pages/Tables';
 import { PlayerPage, SquadPage, CoachPage } from './pages/Squad';
 import { History, HistoryChapter, LegendPage } from './pages/History';
+import { LegendStory } from './pages/LegendStory';
 import { Budget } from './pages/Budget';
 import { About } from './pages/About';
 import { News, NewsArticle } from './pages/News';
@@ -29,6 +30,7 @@ export function App() {
         <Route path="/coach" element={<CoachPage />} />
         <Route path="/history" element={<History />} />
         <Route path="/history/legends/:n" element={<LegendPage />} />
+        <Route path="/history/legend/:slug" element={<LegendStory />} />
         <Route path="/history/:chapter" element={<HistoryChapter />} />
         <Route path="/budget" element={data ? <Budget data={data} /> : <div className="soon">טוען…</div>} />
         <Route path="/about" element={data ? <About data={data} /> : <div className="soon">טוען…</div>} />

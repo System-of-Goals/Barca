@@ -25,6 +25,7 @@ export interface Legend50 {
   fact?: { v: string; l: string };
   photo?: number;
   story?: number;
+  full?: string; // slug of the new full-story page (/history/legend/:slug), src/data/stories/<slug>.ts
   rank?: number;
 }
 
@@ -40,7 +41,7 @@ export const eras: Era[] = [
 
 export const legends50: Legend50[] = [
   // 1899–1939
-  { name: "ז'ואן גאמפר", flag: '🇨🇭', years: '1899–1903', pos: 'חלוץ', group: 'fw', era: 'founders', photo: 20,
+  { name: "ז'ואן גאמפר", flag: '🇨🇭', years: '1899–1903', pos: 'חלוץ', group: 'fw', era: 'founders', photo: 20, full: 'gamper',
     line: 'המייסד – ואחר כך הנשיא שהציל את המועדון',
     text: 'מייסד מועדון הכדורגל ברצלונה בשנת 1899 ואחד משחקניה הראשונים. כיהן בהמשך כנשיא המועדון בחמש קדנציות והציל אותו ממשברים כלכליים. על שמו מתקיים מדי שנה גביע גאמפר.',
     fact: { v: '1899', l: 'הקים את המועדון' } },

@@ -46,7 +46,8 @@ function Sheet({ l, photos, onClose }: { l: Legend50; photos: Photos; onClose: (
           {l.rank ? <div className="gold"><b>#{l.rank}</b><span>בטופ 10 של האתר</span></div> : <div><b className="pos">{l.pos.split(' ')[0]}</b><span>עמדה</span></div>}
         </div>
         <p className="lg-txt">{l.text}</p>
-        {l.story && <Link to={`/history/legends/${l.story}`} className="lg-btn">לסיפור המלא ›</Link>}
+        {l.full ? <Link to={`/history/legend/${l.full}`} className="lg-btn">לסיפור המלא ›</Link>
+          : l.story && <Link to={`/history/legends/${l.story}`} className="lg-btn">לסיפור המלא ›</Link>}
       </div>
     </div>
   );
