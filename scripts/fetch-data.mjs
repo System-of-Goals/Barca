@@ -583,6 +583,12 @@ const LEGENDS = [
   'Neymar', 'Luis Enrique', 'Hansi Flick', 'Lamine Yamal', 'Robert Lewandowski', 'Josep Sunyol', 'Pedri', 'Raphinha',
   // 34+: the titles chapter (src/data/trophies.ts)
   'Dani Alves', 'Ernesto Valverde',
+  // 36+: the legends page (src/data/legends50.ts)
+  'César Rodríguez Álvarez', 'Antoni Ramallets', 'Evaristo de Macedo', 'Sándor Kocsis', 'Zoltán Czibor',
+  'Johan Neeskens', 'Migueli', 'Allan Simonsen', 'Bernd Schuster', 'Romário',
+  'Andoni Zubizarreta', 'José Mari Bakero', 'Guillermo Amor', 'Patrick Kluivert', 'Deco',
+  'Víctor Valdés', 'Thierry Henry', 'Yaya Touré', 'Eric Abidal', 'David Villa',
+  'Pedro (footballer, born 1987)', 'Javier Mascherano', 'Jordi Alba', 'Ivan Rakitić',
 ];
 const LIVE_IMG = 'https://system-of-goals.github.io/Barca/';
 

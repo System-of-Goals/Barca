@@ -17,37 +17,12 @@ import { colourTheories, founders, foundingLead, gamper, idTiles, membersGrowth 
 import { bigMoments, eras, leagueTitleYears, moodLabel, type Era } from '../data/eras';
 import { Titles } from './Titles';
 import { legendStories, legendStoriesSource } from '../data/legendStories';
+import { Legends } from './Legends';
 import { legendHonours, legendHonoursNote } from '../data/legendHonours';
 
 const Paragraphs = ({ items }: { items: string[] }) => (
   <section className="card prose">{items.map((t, i) => <p key={i}>{t}</p>)}</section>
 );
-
-function Legends() {
-  const photos = useJson<Record<string, { photo: string; credit: string }>>('legends.json');
-  return (
-    <section className="card">
-      {legends.map((l, i) => {
-        const ph = photos?.[i];
-        return (
-          <Link key={l.name} to={`/history/legends/${i + 1}`} className="legend-row legend-link">
-            {ph ? (
-              <span className="legend-photo"><img src={asset(ph.photo)} alt={l.name} loading="lazy" /></span>
-            ) : (
-              <span className="legend-num">{i + 1}</span>
-            )}
-            <div className="legend-body">
-              <div className="spell-team">{l.name} <span className="small">· <bdi dir="ltr">{l.years}</bdi></span></div>
-              <div className="history-text">{l.text}</div>
-              <span className="legend-more">לסיפור המלא ›</span>
-            </div>
-          </Link>
-        );
-      })}
-      <div className="small" style={{ marginTop: 8 }}>לחיצה על אגדה פותחת את הסיפור המלא. תמונות: ויקישיתוף (Wikimedia Commons).</div>
-    </section>
-  );
-}
 
 export function LegendPage() {
   const { n } = useParams();

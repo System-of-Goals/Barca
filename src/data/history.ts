@@ -12,7 +12,7 @@ export const chapters: Chapter[] = [
   { id: 'founding', icon: '🏛', title: 'ההקמה', summary: 'ז׳ואן גמפר, המודעה בעיתון ו״יותר ממועדון״' },
   { id: 'timeline', icon: '⏳', title: 'ציר זמן', summary: '18 תקופות, מ-1899 ועד היום' },
   { id: 'titles', icon: '🏆', title: 'תארים', summary: '104 תארים, הגמרים והשנים המושלמות' },
-  { id: 'legends', icon: '⭐', title: 'אגדות', summary: '20 השחקנים הגדולים בתולדות המועדון' },
+  { id: 'legends', icon: '⭐', title: 'אגדות', summary: '50 אגדות לפי תקופות, והטופ 10 שלנו' },
   { id: 'coaches', icon: '🧑‍💼', title: 'מאמנים', summary: 'המאמנים שעיצבו את ברצלונה' },
   { id: 'stadium', icon: '🏟', title: 'קאמפ נואו', summary: 'הבית של ברצלונה' },
   { id: 'clasico', icon: '⚔️', title: 'הקלאסיקו', summary: 'היריבות הגדולה מול ריאל מדריד' },
